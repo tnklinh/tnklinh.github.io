@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hệ Thống Dữ Liệu Môn Học | tnklinh2026</title>
+    <title>Hệ Thống Dữ Liệu Môn Học | tnklinh</title>
     <!-- Tải Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Tải Google Font Inter -->
@@ -55,7 +55,7 @@
 
     <!-- ==================== TOPBAR (THANH TRÊN CÙNG) ==================== -->
     <header class="bg-topbar text-white h-14 sticky top-0 z-50 flex items-center justify-between px-4 sm:px-6 shadow-md">
-        <a href="https://tnklinh2026.github.io/" class="flex items-center space-x-3">
+        <a href="https://tnklinh.github.io/" class="flex items-center space-x-3">
             <i class="fa-solid fa-server text-lg text-white"></i>
             <span class="font-bold tracking-wide text-sm sm:text-base uppercase">HỆ THỐNG DỮ LIỆU MÔN HỌC</span>
         </a>
@@ -71,13 +71,13 @@
         <aside id="sidebar" class="bg-sidebar text-slate-100 w-64 shrink-0 transition-all duration-300 z-40 fixed md:static inset-y-0 left-0 top-14 md:top-0 transform -translate-x-full md:translate-x-0 flex flex-col overflow-y-auto shadow-xl md:shadow-none">
             <nav class="flex-grow divide-y divide-white/10 text-sm">
                 <!-- Trang chủ -->
-                <a href="https://tnklinh2026.github.io/" onclick="closeSidebarOnMobile()" class="nav-link flex items-center space-x-3 px-5 py-3.5 hover:bg-sidebarHover transition bg-sidebarActive font-semibold text-white" data-target="trang-chu">
+                <a href="https://tnklinh.github.io/" onclick="closeSidebarOnMobile()" class="nav-link flex items-center space-x-3 px-5 py-3.5 hover:bg-sidebarHover transition bg-sidebarActive font-semibold text-white" data-target="trang-chu">
                     <i class="fa-solid fa-house w-5 text-center"></i>
                     <span>Trang chủ</span>
                 </a>
 
                 <!-- Giới thiệu -->
-                <a href="https://tnklinh2026.github.io/gioithieu/" onclick="closeSidebarOnMobile()" class="nav-link flex items-center space-x-3 px-5 py-3.5 hover:bg-sidebarHover transition text-slate-200" data-target="gioi-thieu">
+                <a href="https://tnklinh.github.io/gioithieu/" onclick="closeSidebarOnMobile()" class="nav-link flex items-center space-x-3 px-5 py-3.5 hover:bg-sidebarHover transition text-slate-200" data-target="gioi-thieu">
                     <i class="fa-solid fa-info w-5 text-center"></i>
                     <span>Giới thiệu</span>
                 </a>
@@ -85,7 +85,7 @@
                 <!-- Giảng dạy (Có menu con xổ xuống) -->
                 <div>
                     <div class="nav-link w-full flex items-center justify-between hover:bg-sidebarHover transition text-slate-200" data-target="giang-day">
-                        <a href="https://tnklinh2026.github.io/giangday/" onclick="closeSidebarOnMobile()" class="flex-1 flex items-center space-x-3 pl-5 pr-2 py-3.5 text-slate-200 hover:text-white">
+                        <a href="https://tnklinh.github.io/giangday/" onclick="closeSidebarOnMobile()" class="flex-1 flex items-center space-x-3 pl-5 pr-2 py-3.5 text-slate-200 hover:text-white">
                             <i class="fa-solid fa-graduation-cap w-5 text-center"></i>
                             <span>Giảng dạy</span>
                         </a>
@@ -94,27 +94,27 @@
                         </button>
                     </div>
                     <div id="submenu-giangday" class="bg-topbar/40 divide-y divide-white/5 text-sm">
-                        <a href="https://tnklinh2026.github.io/giangday/tinhoc10/" onclick="closeSidebarOnMobile()" class="block pl-12 pr-4 py-2.5 text-slate-200 hover:bg-sidebarHover hover:text-white transition">Tin học 10</a>
-                        <a href="https://tnklinh2026.github.io/giangday/tinhoc11/" onclick="closeSidebarOnMobile()" class="block pl-12 pr-4 py-2.5 text-slate-200 hover:bg-sidebarHover hover:text-white transition">Tin học 11</a>
-                        <a href="https://tnklinh2026.github.io/giangday/tinhoc12/" onclick="closeSidebarOnMobile()" class="block pl-12 pr-4 py-2.5 text-slate-200 hover:bg-sidebarHover hover:text-white transition">Tin học 12</a>
-                        <a href="https://tnklinh2026.github.io/giangday/trungcap-caodang/" onclick="closeSidebarOnMobile()" class="block pl-12 pr-4 py-2.5 text-slate-200 hover:bg-sidebarHover hover:text-white transition leading-snug">Trung cấp - Cao đẳng</a>
+                        <a href="https://tnklinh.github.io/giangday/tinhoc10/" onclick="closeSidebarOnMobile()" class="block pl-12 pr-4 py-2.5 text-slate-200 hover:bg-sidebarHover hover:text-white transition">Tin học 10</a>
+                        <a href="https://tnklinh.github.io/giangday/tinhoc11/" onclick="closeSidebarOnMobile()" class="block pl-12 pr-4 py-2.5 text-slate-200 hover:bg-sidebarHover hover:text-white transition">Tin học 11</a>
+                        <a href="https://tnklinh.github.io/giangday/tinhoc12/" onclick="closeSidebarOnMobile()" class="block pl-12 pr-4 py-2.5 text-slate-200 hover:bg-sidebarHover hover:text-white transition">Tin học 12</a>
+                        <a href="https://tnklinh.github.io/giangday/trungcap-caodang/" onclick="closeSidebarOnMobile()" class="block pl-12 pr-4 py-2.5 text-slate-200 hover:bg-sidebarHover hover:text-white transition leading-snug">Trung cấp - Cao đẳng</a>
                     </div>
                 </div>
 
                 <!-- Tài liệu tham khảo -->
-                <a href="https://tnklinh2026.github.io/tailieuthamkhao/" onclick="closeSidebarOnMobile()" class="nav-link flex items-center space-x-3 px-5 py-3.5 hover:bg-sidebarHover transition text-slate-200" data-target="tai-lieu">
+                <a href="https://tnklinh.github.io/tailieuthamkhao/" onclick="closeSidebarOnMobile()" class="nav-link flex items-center space-x-3 px-5 py-3.5 hover:bg-sidebarHover transition text-slate-200" data-target="tai-lieu">
                     <i class="fa-solid fa-book w-5 text-center"></i>
                     <span>Tài liệu tham khảo</span>
                 </a>
 
                 <!-- Phần mềm -->
-                <a href="https://tnklinh2026.github.io/phanmem/" onclick="closeSidebarOnMobile()" class="nav-link flex items-center space-x-3 px-5 py-3.5 hover:bg-sidebarHover transition text-slate-200" data-target="phan-mem">
+                <a href="https://tnklinh.github.io/phanmem/" onclick="closeSidebarOnMobile()" class="nav-link flex items-center space-x-3 px-5 py-3.5 hover:bg-sidebarHover transition text-slate-200" data-target="phan-mem">
                     <i class="fa-solid fa-folder w-5 text-center"></i>
                     <span>Phần mềm</span>
                 </a>
 
                 <!-- Liên hệ -->
-                <a href="https://tnklinh2026.github.io/lienhe/" onclick="closeSidebarOnMobile()" class="nav-link flex items-center space-x-3 px-5 py-3.5 hover:bg-sidebarHover transition text-slate-200" data-target="lien-he">
+                <a href="https://tnklinh.github.io/lienhe/" onclick="closeSidebarOnMobile()" class="nav-link flex items-center space-x-3 px-5 py-3.5 hover:bg-sidebarHover transition text-slate-200" data-target="lien-he">
                     <i class="fa-solid fa-address-card w-5 text-center"></i>
                     <span>Liên hệ</span>
                 </a>
@@ -157,7 +157,7 @@
                     <!-- Các thẻ trang con chính -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                         <!-- Thẻ Công Tác Giảng Dạy (Nổi bật Trọng Tâm) -->
-                        <a href="https://tnklinh2026.github.io/giangday/" class="group relative overflow-hidden bg-white rounded-2xl p-5 sm:p-6 border-2 border-amber-400 shadow-sm hover:shadow-md transition flex flex-col gap-3">
+                        <a href="https://tnklinh.github.io/giangday/" class="group relative overflow-hidden bg-white rounded-2xl p-5 sm:p-6 border-2 border-amber-400 shadow-sm hover:shadow-md transition flex flex-col gap-3">
                             <!-- Ruy-băng TRỌNG TÂM -->
                             <div class="bg-amber-400 text-[#1e0b36] text-[10px] font-bold uppercase tracking-wider px-8 py-1 rotate-45 absolute top-5 -right-7 shadow-sm">
                                 TRỌNG TÂM
@@ -174,7 +174,7 @@
                         </a>
 
                         <!-- Thẻ Kho Phần Mềm -->
-                        <a href="https://tnklinh2026.github.io/phanmem/" class="group bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 hover:border-purple-300 shadow-sm hover:shadow-md transition flex flex-col gap-3">
+                        <a href="https://tnklinh.github.io/phanmem/" class="group bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 hover:border-purple-300 shadow-sm hover:shadow-md transition flex flex-col gap-3">
                             <div class="flex items-center space-x-3.5">
                                 <div class="w-12 h-12 rounded-xl bg-purple-50 text-sidebar flex items-center justify-center shrink-0 group-hover:scale-105 transition">
                                     <i class="fa-solid fa-gears text-2xl"></i>
@@ -187,7 +187,7 @@
                         </a>
 
                         <!-- Thẻ Tài Liệu Tham Khảo -->
-                        <a href="https://tnklinh2026.github.io/tailieuthamkhao/" class="group bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 hover:border-purple-300 shadow-sm hover:shadow-md transition flex flex-col gap-3">
+                        <a href="https://tnklinh.github.io/tailieuthamkhao/" class="group bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 hover:border-purple-300 shadow-sm hover:shadow-md transition flex flex-col gap-3">
                             <div class="flex items-center space-x-3.5">
                                 <div class="w-12 h-12 rounded-xl bg-purple-50 text-sidebar flex items-center justify-center shrink-0 group-hover:scale-105 transition">
                                     <i class="fa-solid fa-book-open text-2xl"></i>
@@ -200,7 +200,7 @@
                         </a>
 
                         <!-- Thẻ Giới Thiệu & Liên Hệ -->
-                        <a href="https://tnklinh2026.github.io/lienhe/" class="group bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 hover:border-purple-300 shadow-sm hover:shadow-md transition flex flex-col gap-3">
+                        <a href="https://tnklinh.github.io/lienhe/" class="group bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 hover:border-purple-300 shadow-sm hover:shadow-md transition flex flex-col gap-3">
                             <div class="flex items-center space-x-3.5">
                                 <div class="w-12 h-12 rounded-xl bg-purple-50 text-sidebar flex items-center justify-center shrink-0 group-hover:scale-105 transition">
                                     <i class="fa-solid fa-address-card text-2xl"></i>
@@ -220,7 +220,7 @@
                         <div class="md:col-span-1 flex flex-col items-center text-center">
                             <img src="https://placehold.co/240x240/1e0b36/ffffff?text=GV+Tin+Hoc" alt="Ảnh giáo viên" class="w-36 h-36 sm:w-40 sm:h-40 rounded-full object-cover shadow-md border-4 border-purple-50 mb-4">
                             <h2 class="text-lg sm:text-xl font-bold text-slate-900">Thầy Trần Nguyễn Khánh Linh</h2>
-                            <p class="text-sm text-purple-700 font-medium">tnklinh2026</p>
+                            <p class="text-sm text-purple-700 font-medium">tnklinh</p>
                             <p class="text-xs text-slate-500 mt-1">Tổ Toán - Tin | Trường THPT Nguyễn Đình Chiểu</p>
                         </div>
 
@@ -230,7 +230,7 @@
                             </h1>
                             <p class="flex items-center space-x-2 text-sm sm:text-base text-slate-200">
                                 <i class="fa-solid fa-chalkboard-user text-white"></i>
-                                <span>Giáo viên phụ trách: <strong class="text-white">tnklinh2026</strong></span>
+                                <span>Giáo viên phụ trách: <strong class="text-white">tnklinh</strong></span>
                             </p>
                             <div class="pt-1">
                                 <span class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-sm text-white">
@@ -244,7 +244,7 @@
                     <!-- Các thẻ trang con chính -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <!-- Thẻ Công Tác Giảng Dạy (Nổi bật Trọng Tâm) -->
-                        <a href="https://tnklinh2026.github.io/giangday/tinhoc10" class="group relative overflow-hidden bg-white rounded-2xl p-6 border-2 border-amber-400 shadow-sm hover:shadow-md transition flex items-start space-x-4">
+                        <a href="https://tnklinh.github.io/giangday/tinhoc10" class="group relative overflow-hidden bg-white rounded-2xl p-6 border-2 border-amber-400 shadow-sm hover:shadow-md transition flex items-start space-x-4">
                             <!-- Ruy-băng TRỌNG TÂM -->
                             <div class="bg-amber-400 text-[#1e0b36] text-[10px] font-extrabold uppercase tracking-wider px-8 py-1 rotate-45 absolute top-3.5 -right-8 shadow-sm">
                                 TRỌNG TÂM
@@ -261,7 +261,7 @@
                         </a>
 
                         <!-- Thẻ Kho Phần Mềm -->
-                        <a href="https://tnklinh2026.github.io/phanmem" class="group bg-white rounded-2xl p-6 border border-slate-200 hover:border-purple-300 shadow-sm hover:shadow-md transition flex items-start space-x-4">
+                        <a href="https://tnklinh.github.io/phanmem" class="group bg-white rounded-2xl p-6 border border-slate-200 hover:border-purple-300 shadow-sm hover:shadow-md transition flex items-start space-x-4">
                             <div class="w-12 h-12 rounded-xl bg-purple-50 text-sidebar flex items-center justify-center shrink-0 group-hover:scale-105 transition">
                                 <i class="fa-solid fa-gears text-xl"></i>
                             </div>
@@ -274,7 +274,7 @@
                         </a>
 
                         <!-- Thẻ Tài Liệu Tham Khảo -->
-                        <a href="https://tnklinh2026.github.io/tailieuthamkhao" class="group bg-white rounded-2xl p-6 border border-slate-200 hover:border-purple-300 shadow-sm hover:shadow-md transition flex items-start space-x-4">
+                        <a href="https://tnklinh.github.io/tailieuthamkhao" class="group bg-white rounded-2xl p-6 border border-slate-200 hover:border-purple-300 shadow-sm hover:shadow-md transition flex items-start space-x-4">
                             <div class="w-12 h-12 rounded-xl bg-purple-50 text-sidebar flex items-center justify-center shrink-0 group-hover:scale-105 transition">
                                 <i class="fa-solid fa-book-open text-xl"></i>
                             </div>
@@ -287,7 +287,7 @@
                         </a>
 
                         <!-- Thẻ Giới Thiệu & Liên Hệ -->
-                        <a href="https://tnklinh2026.github.io/lienhe" class="group bg-white rounded-2xl p-6 border border-slate-200 hover:border-purple-300 shadow-sm hover:shadow-md transition flex items-start space-x-4">
+                        <a href="https://tnklinh.github.io/lienhe" class="group bg-white rounded-2xl p-6 border border-slate-200 hover:border-purple-300 shadow-sm hover:shadow-md transition flex items-start space-x-4">
                             <div class="w-12 h-12 rounded-xl bg-purple-50 text-sidebar flex items-center justify-center shrink-0 group-hover:scale-105 transition">
                                 <i class="fa-solid fa-address-card text-xl"></i>
                             </div>
@@ -307,13 +307,13 @@
                         <div class="md:col-span-1 flex flex-col items-center text-center">
                             <img src="https://placehold.co/240x240/1e0b36/ffffff?text=GV+Tin+Hoc" alt="Ảnh giáo viên" class="w-40 h-40 rounded-full object-cover shadow-md border-4 border-purple-50 mb-4">
                             <h2 class="text-xl font-bold text-slate-900">Giáo Viên Tin Học</h2>
-                            <p class="text-sm text-purple-700 font-medium">tnklinh2026</p>
+                            <p class="text-sm text-purple-700 font-medium">tnklinh</p>
                             <p class="text-xs text-slate-500 mt-1">Tổ Toán - Tin | Trường THPT</p>
                         </div>
                         <div class="md:col-span-2 space-y-4">
                             <h3 class="text-2xl font-bold text-slate-900 border-b border-slate-200 pb-2">Giới thiệu về trang web</h3>
                             <p class="text-slate-600 leading-relaxed">
-                                Chào mừng các em học sinh và quý đồng nghiệp đến với <strong>Hệ Thống Dữ Liệu Môn Học (tnklinh2026)</strong>. Website được xây dựng nhằm lưu trữ và chia sẻ bài giảng, đề cương ôn tập, bài tập thực hành và phần mềm học tập môn Tin học THPT.
+                                Chào mừng các em học sinh và quý đồng nghiệp đến với <strong>Hệ Thống Dữ Liệu Môn Học (tnklinh)</strong>. Website được xây dựng nhằm lưu trữ và chia sẻ bài giảng, đề cương ôn tập, bài tập thực hành và phần mềm học tập môn Tin học THPT.
                             </p>
                             <div class="grid sm:grid-cols-2 gap-4 pt-2">
                                 <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
@@ -595,7 +595,7 @@
          * Tự động quét text tiếng Việt trên các menu và gán đường dẫn không dấu tương ứng
          */
         function autoMapVietnameseMenuLinks() {
-            const baseUrl = 'https://tnklinh2026.github.io/';
+            const baseUrl = 'https://tnklinh.github.io/';
             const parentFolder = toSlugPath('Giảng dạy'); // -> "giangday"
 
             // Quét các mục menu chính trên sidebar
