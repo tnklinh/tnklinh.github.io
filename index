@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Dữ Liệu Môn Học | tnklinh2026</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Google Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tải Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        topbar: '#12021f',
+                        sidebar: '#1e0b36',
+                        sidebarHover: '#2d124d',
+                        sidebarActive: '#3b1866',
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            font-size: 15px;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-800 font-sans antialiased flex flex-col min-h-screen">
+
+    <!-- ==================== TOPBAR (THANH TRÊN CÙNG) ==================== -->
+    <header class="bg-topbar text-white h-14 sticky top-0 z-50 flex items-center justify-between px-4 sm:px-6 shadow-md">
+        <a href="https://tnklinh2026.github.io/" class="flex items-center space-x-3">
+            <i class="fa-solid fa-server text-lg text-white"></i>
+            <span class="font-bold tracking-wide text-sm sm:text-base uppercase">HỆ THỐNG DỮ LIỆU MÔN HỌC</span>
+        </a>
+        <button id="sidebar-toggle-btn" class="p-2 rounded-lg text-white hover:bg-white/10 transition focus:outline-none" title="Ẩn/Hiện menu">
+            <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+    </header>
+
+    <!-- ==================== LAYOUT CHÍNH (SIDEBAR + NỘI DUNG) ==================== -->
+    <div class="flex flex-grow relative">
+        
+        <!-- SIDEBAR BÊN TRÁI -->
+        <aside id="sidebar" class="bg-sidebar text-slate-100 w-64 shrink-0 transition-all duration-300 z-40 fixed md:static inset-y-0 left-0 top-14 md:top-0 transform -translate-x-full md:translate-x-0 flex flex-col overflow-y-auto shadow-xl md:shadow-none">
+            <nav class="flex-grow divide-y divide-white/10 text-sm">
+                <!-- Trang chủ -->
+                <a href="https://tnklinh2026.github.io/" onclick="closeSidebarOnMobile()" class="nav-link flex items-center space-x-3 px-5 py-3.5 hover:bg-sidebarHover transition bg-sidebarActive font-semibold text-white" data-target="trang-chu">
+                    <i class="fa-solid fa-house w-5 text-center"></i>
+                    <span>Trang chủ</span>
+                </a>
+
+                <!-- Giới thiệu -->
+                <a href="https://tnklinh2026.github.io/gioithieu/" onclick="closeSidebarOnMobile()" class="nav-link flex items-center space-x-3 px-5 py-3.5 hover:bg-sidebarHover transition text-slate-200" data-target="gioi-thieu">
+                    <i class="fa-solid fa-info w-5 text-center"></i>
+                    <span>Giới thiệu</span>
+                </a>
+
+                <!-- Giảng dạy (Có menu con xổ xuống) -->
+                <div>
+                    <div class="nav-link w-full flex items-center justify-between hover:bg-sidebarHover transition text-slate-200" data-target="giang-day">
+                        <a href="https://tnklinh2026.github.io/giangday/" onclick="closeSidebarOnMobile()" class="flex-1 flex items-center space-x-3 pl-5 pr-2 py-3.5 text-slate-200 hover:text-white">
+                            <i class="fa-solid fa-graduation-cap w-5 text-center"></i>
+                            <span>Giảng dạy</span>
+                        </a>
+                        <button onclick="toggleSubmenu('submenu-giangday', 'chevron-giangday')" class="px-4 py-3.5 text-slate-200 hover:text-white focus:outline-none" title="Mở/Đóng danh sách môn">
+                            <i id="chevron-giangday" class="fa-solid fa-caret-down text-xs transition-transform duration-200"></i>
+                        </button>
+                    </div>
+                    <div id="submenu-giangday" class="bg-topbar/40 divide-y divide-white/5 text-sm">
+                        <a href="https://tnklinh2026.github.io/giangday/tinhoc10/" onclick="closeSidebarOnMobile()" class="block pl-12 pr-4 py-2.5 text-slate-200 hover:bg-sidebarHover hover:text-white transition">Tin học 10</a>
+                        <a href="https://tnklinh2026.github.io/giangday/tinhoc11/" onclick="closeSidebarOnMobile()" class="block pl-12 pr-4 py-2.5 text-slate-200 hover:bg-sidebarHover hover:text-white transition">Tin học 11</a>
+                        <a href="https://tnklinh2026.github.io/giangday/tinhoc12/" onclick="closeSidebarOnMobile()" class="block pl-12 pr-4 py-2.5 text-slate-200 hover:bg-sidebarHover hover:text-white transition">Tin học 12</a>
+                        <a href="https://tnklinh2026.github.io/giangday/trungcap-caodang/" onclick="closeSidebarOnMobile()" class="block pl-12 pr-4 py-2.5 text-slate-200 hover:bg-sidebarHover hover:text-white transition leading-snug">Trung cấp - Cao đẳng</a>
+                    </div>
+                </div>
+
+                <!-- Tài liệu tham khảo -->
+                <a href="https://tnklinh2026.github.io/tailieuthamkhao/" onclick="closeSidebarOnMobile()" class="nav-link flex items-center space-x-3 px-5 py-3.5 hover:bg-sidebarHover transition text-slate-200" data-target="tai-lieu">
+                    <i class="fa-solid fa-book w-5 text-center"></i>
+                    <span>Tài liệu tham khảo</span>
+                </a>
+
+                <!-- Phần mềm -->
+                <a href="https://tnklinh2026.github.io/phanmem/" onclick="closeSidebarOnMobile()" class="nav-link flex items-center space-x-3 px-5 py-3.5 hover:bg-sidebarHover transition text-slate-200" data-target="phan-mem">
+                    <i class="fa-solid fa-folder w-5 text-center"></i>
+                    <span>Phần mềm</span>
+                </a>
+
+                <!-- Liên hệ -->
+                <a href="https://tnklinh2026.github.io/lienhe/" onclick="closeSidebarOnMobile()" class="nav-link flex items-center space-x-3 px-5 py-3.5 hover:bg-sidebarHover transition text-slate-200" data-target="lien-he">
+                    <i class="fa-solid fa-address-card w-5 text-center"></i>
+                    <span>Liên hệ</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Nền mờ khi mở menu trên điện thoại -->
+        <div id="sidebar-overlay" onclick="closeSidebarOnMobile()" class="hidden fixed inset-0 bg-black/50 z-30 md:hidden"></div>
+
+        <!-- ==================== NỘI DUNG CHÍNH ==================== -->
+        <main class="flex-grow bg-slate-50/70 p-4 sm:p-8 overflow-x-hidden">
+            <div class="max-w-5xl mx-auto">
+
+                <!-- 1. TRANG CHỦ (Banner tím + Thẻ điều hướng các trang con như ảnh mẫu) -->
+                <section id="sec-trang-chu" class="page-section fade-in space-y-8">
+                    <!-- Banner đầu trang -->
+                    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#220638] via-[#2f0c4a] to-[#1e0b36] text-white p-6 sm:p-10 shadow-lg">
+                        <!-- Biểu tượng trang trí mờ ở góc phải -->
+                        <div class="hidden sm:flex absolute -right-6 -bottom-10 w-52 h-52 rounded-full bg-white/5 items-center justify-center pointer-events-none">
+                            <i class="fa-solid fa-laptop-code text-7xl text-white/20"></i>
+                        </div>
+
+                        <div class="relative z-10 space-y-3 sm:space-y-4 text-center sm:text-left">
+                            <h1 class="text-xl sm:text-3xl md:text-4xl font-bold tracking-wide text-amber-400 uppercase leading-snug">
+                                HỆ THỐNG DỮ LIỆU MÔN HỌC
+                            </h1>
+                            <p class="flex items-center justify-center sm:justify-start space-x-2 text-sm sm:text-base text-slate-200">
+                                <i class="fa-solid fa-chalkboard-user text-white"></i>
+                                <span>Giáo viên phụ trách: <strong class="text-white">Thầy Trần Nguyễn Khánh Linh</strong></span>
+                            </p>
+                            <div class="pt-1 flex justify-center sm:justify-start">
+                                <span class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs sm:text-sm text-white">
+                                    <i class="fa-solid fa-school text-amber-400"></i>
+                                    <span>Trường THPT Nguyễn Đình Chiểu</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Các thẻ trang con chính -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                        <!-- Thẻ Công Tác Giảng Dạy (Nổi bật Trọng Tâm) -->
+                        <a href="https://tnklinh2026.github.io/giangday/" class="group relative overflow-hidden bg-white rounded-2xl p-5 sm:p-6 border-2 border-amber-400 shadow-sm hover:shadow-md transition flex flex-col gap-3">
+                            <!-- Ruy-băng TRỌNG TÂM -->
+                            <div class="bg-amber-400 text-[#1e0b36] text-[10px] font-bold uppercase tracking-wider px-8 py-1 rotate-45 absolute top-5 -right-7 shadow-sm">
+                                TRỌNG TÂM
+                            </div>
+                            <div class="flex items-center space-x-3.5 pr-8">
+                                <div class="w-12 h-12 rounded-xl bg-purple-50 text-sidebar flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                                    <i class="fa-solid fa-graduation-cap text-2xl"></i>
+                                </div>
+                                <h2 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-purple-800 transition leading-snug">Công Tác Giảng Dạy</h2>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                                Khung chương trình, hệ thống giáo án, bài giảng lý thuyết và các bài tập thực hành trên lớp.
+                            </p>
+                        </a>
+
+                        <!-- Thẻ Kho Phần Mềm -->
+                        <a href="https://tnklinh2026.github.io/phanmem/" class="group bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 hover:border-purple-300 shadow-sm hover:shadow-md transition flex flex-col gap-3">
+                            <div class="flex items-center space-x-3.5">
+                                <div class="w-12 h-12 rounded-xl bg-purple-50 text-sidebar flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                                    <i class="fa-solid fa-gears text-2xl"></i>
+                                </div>
+                                <h2 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-purple-800 transition leading-snug">Kho Phần Mềm</h2>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                                Liên kết tải về các công cụ lập trình, phần mềm tiện ích và ứng dụng hỗ trợ quá trình học tập.
+                            </p>
+                        </a>
+
+                        <!-- Thẻ Tài Liệu Tham Khảo -->
+                        <a href="https://tnklinh2026.github.io/tailieuthamkhao/" class="group bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 hover:border-purple-300 shadow-sm hover:shadow-md transition flex flex-col gap-3">
+                            <div class="flex items-center space-x-3.5">
+                                <div class="w-12 h-12 rounded-xl bg-purple-50 text-sidebar flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                                    <i class="fa-solid fa-book-open text-2xl"></i>
+                                </div>
+                                <h2 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-purple-800 transition leading-snug">Tài Liệu Tham Khảo</h2>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                                Sách giáo khoa điện tử, đề cương ôn tập và ngân hàng câu hỏi trắc nghiệm.
+                            </p>
+                        </a>
+
+                        <!-- Thẻ Giới Thiệu & Liên Hệ -->
+                        <a href="https://tnklinh2026.github.io/lienhe/" class="group bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 hover:border-purple-300 shadow-sm hover:shadow-md transition flex flex-col gap-3">
+                            <div class="flex items-center space-x-3.5">
+                                <div class="w-12 h-12 rounded-xl bg-purple-50 text-sidebar flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                                    <i class="fa-solid fa-address-card text-2xl"></i>
+                                </div>
+                                <h2 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-purple-800 transition leading-snug">Liên Hệ & Góp Ý</h2>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                                Thông tin giáo viên phụ trách và kênh tiếp nhận trao đổi, giải đáp thắc mắc cho học sinh.
+                            </p>
+                        </a>
+                    </div>
+                </section>
+
+                <!-- 2. GIỚI THIỆU -->
+                <section id="sec-gioi-thieu" class="page-section hidden fade-in">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 grid md:grid-cols-3 gap-8 items-center">
+                        <div class="md:col-span-1 flex flex-col items-center text-center">
+                            <img src="https://placehold.co/240x240/1e0b36/ffffff?text=GV+Tin+Hoc" alt="Ảnh giáo viên" class="w-36 h-36 sm:w-40 sm:h-40 rounded-full object-cover shadow-md border-4 border-purple-50 mb-4">
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Thầy Trần Nguyễn Khánh Linh</h2>
+                            <p class="text-sm text-purple-700 font-medium">tnklinh2026</p>
+                            <p class="text-xs text-slate-500 mt-1">Tổ Toán - Tin | Trường THPT Nguyễn Đình Chiểu</p>
+                        </div>
+
+                        <div class="relative z-10 space-y-4">
+                            <h1 class="text-2xl sm:text-4xl font-bold tracking-wide text-amber-400 uppercase">
+                                HỆ THỐNG DỮ LIỆU MÔN HỌC
+                            </h1>
+                            <p class="flex items-center space-x-2 text-sm sm:text-base text-slate-200">
+                                <i class="fa-solid fa-chalkboard-user text-white"></i>
+                                <span>Giáo viên phụ trách: <strong class="text-white">tnklinh2026</strong></span>
+                            </p>
+                            <div class="pt-1">
+                                <span class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-sm text-white">
+                                    <i class="fa-solid fa-school text-amber-400"></i>
+                                    <span>Trường THPT</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Các thẻ trang con chính -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- Thẻ Công Tác Giảng Dạy (Nổi bật Trọng Tâm) -->
+                        <a href="https://tnklinh2026.github.io/giangday/tinhoc10" class="group relative overflow-hidden bg-white rounded-2xl p-6 border-2 border-amber-400 shadow-sm hover:shadow-md transition flex items-start space-x-4">
+                            <!-- Ruy-băng TRỌNG TÂM -->
+                            <div class="bg-amber-400 text-[#1e0b36] text-[10px] font-extrabold uppercase tracking-wider px-8 py-1 rotate-45 absolute top-3.5 -right-8 shadow-sm">
+                                TRỌNG TÂM
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-purple-50 text-sidebar flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                                <i class="fa-solid fa-graduation-cap text-xl"></i>
+                            </div>
+                            <div class="min-w-0 flex-1 pr-4">
+                                <h2 class="text-lg font-bold text-slate-900 group-hover:text-purple-800 transition leading-snug">Công Tác Giảng Dạy</h2>
+                                <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
+                                    Khung chương trình, hệ thống giáo án, bài giảng lý thuyết và các bài tập thực hành trên lớp.
+                                </p>
+                            </div>
+                        </a>
+
+                        <!-- Thẻ Kho Phần Mềm -->
+                        <a href="https://tnklinh2026.github.io/phanmem" class="group bg-white rounded-2xl p-6 border border-slate-200 hover:border-purple-300 shadow-sm hover:shadow-md transition flex items-start space-x-4">
+                            <div class="w-12 h-12 rounded-xl bg-purple-50 text-sidebar flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                                <i class="fa-solid fa-gears text-xl"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <h2 class="text-lg font-bold text-slate-900 group-hover:text-purple-800 transition leading-snug">Kho Phần Mềm</h2>
+                                <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
+                                    Liên kết tải về các công cụ lập trình, phần mềm tiện ích và ứng dụng hỗ trợ quá trình học tập.
+                                </p>
+                            </div>
+                        </a>
+
+                        <!-- Thẻ Tài Liệu Tham Khảo -->
+                        <a href="https://tnklinh2026.github.io/tailieuthamkhao" class="group bg-white rounded-2xl p-6 border border-slate-200 hover:border-purple-300 shadow-sm hover:shadow-md transition flex items-start space-x-4">
+                            <div class="w-12 h-12 rounded-xl bg-purple-50 text-sidebar flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                                <i class="fa-solid fa-book-open text-xl"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <h2 class="text-lg font-bold text-slate-900 group-hover:text-purple-800 transition leading-snug">Tài Liệu Tham Khảo</h2>
+                                <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
+                                    Sách giáo khoa điện tử, đề cương ôn tập và ngân hàng câu hỏi trắc nghiệm.
+                                </p>
+                            </div>
+                        </a>
+
+                        <!-- Thẻ Giới Thiệu & Liên Hệ -->
+                        <a href="https://tnklinh2026.github.io/lienhe" class="group bg-white rounded-2xl p-6 border border-slate-200 hover:border-purple-300 shadow-sm hover:shadow-md transition flex items-start space-x-4">
+                            <div class="w-12 h-12 rounded-xl bg-purple-50 text-sidebar flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                                <i class="fa-solid fa-address-card text-xl"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <h2 class="text-lg font-bold text-slate-900 group-hover:text-purple-800 transition leading-snug">Liên Hệ & Góp Ý</h2>
+                                <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
+                                    Thông tin giáo viên phụ trách và kênh tiếp nhận trao đổi, giải đáp thắc mắc cho học sinh.
+                                </p>
+                            </div>
+                        </a>
+                    </div>
+                </section>
+
+                <!-- 2. GIỚI THIỆU -->
+                <section id="sec-gioi-thieu" class="page-section hidden fade-in">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 grid md:grid-cols-3 gap-8 items-center">
+                        <div class="md:col-span-1 flex flex-col items-center text-center">
+                            <img src="https://placehold.co/240x240/1e0b36/ffffff?text=GV+Tin+Hoc" alt="Ảnh giáo viên" class="w-40 h-40 rounded-full object-cover shadow-md border-4 border-purple-50 mb-4">
+                            <h2 class="text-xl font-bold text-slate-900">Giáo Viên Tin Học</h2>
+                            <p class="text-sm text-purple-700 font-medium">tnklinh2026</p>
+                            <p class="text-xs text-slate-500 mt-1">Tổ Toán - Tin | Trường THPT</p>
+                        </div>
+                        <div class="md:col-span-2 space-y-4">
+                            <h3 class="text-2xl font-bold text-slate-900 border-b border-slate-200 pb-2">Giới thiệu về trang web</h3>
+                            <p class="text-slate-600 leading-relaxed">
+                                Chào mừng các em học sinh và quý đồng nghiệp đến với <strong>Hệ Thống Dữ Liệu Môn Học (tnklinh2026)</strong>. Website được xây dựng nhằm lưu trữ và chia sẻ bài giảng, đề cương ôn tập, bài tập thực hành và phần mềm học tập môn Tin học THPT.
+                            </p>
+                            <div class="grid sm:grid-cols-2 gap-4 pt-2">
+                                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                    <h4 class="font-semibold text-slate-900 mb-1"><i class="fa-solid fa-bullseye text-purple-700 mr-2"></i>Mục tiêu</h4>
+                                    <p class="text-sm text-slate-600">Hỗ trợ học sinh tự học chủ động, rèn luyện tư duy lập trình.</p>
+                                </div>
+                                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                    <h4 class="font-semibold text-slate-900 mb-1"><i class="fa-solid fa-layer-group text-emerald-600 mr-2"></i>Nội dung chính</h4>
+                                    <p class="text-sm text-slate-600">Slide bài giảng, bài tập thực hành, phần mềm và đề thi.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. GIẢNG DẠY -->
+                <section id="sec-giang-day" class="page-section hidden fade-in space-y-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-900">Tài Liệu Giảng Dạy</h2>
+                            <p class="text-sm text-slate-500">Chọn khối lớp hoặc tìm kiếm bài giảng bạn cần</p>
+                        </div>
+                        <div class="relative w-full md:w-72">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" id="search-input" onkeyup="renderLessons()" placeholder="Tìm tên bài, chủ đề..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="filterGrade('all')" class="grade-btn px-4 py-2 rounded-lg text-sm font-semibold bg-sidebar text-white shadow-sm transition" data-grade="all">Tất cả</button>
+                        <button onclick="filterGrade('10')" class="grade-btn px-4 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition" data-grade="10">Tin học 10</button>
+                        <button onclick="filterGrade('11')" class="grade-btn px-4 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition" data-grade="11">Tin học 11</button>
+                        <button onclick="filterGrade('12')" class="grade-btn px-4 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition" data-grade="12">Tin học 12</button>
+                        <button onclick="filterGrade('tccd')" class="grade-btn px-4 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition" data-grade="tccd">Trung cấp - Cao đẳng</button>
+                    </div>
+
+                    <div id="lesson-list" class="grid md:grid-cols-2 gap-4">
+                        <!-- Render tự động bằng JS -->
+                    </div>
+                </section>
+
+                <!-- 4. TÀI LIỆU THAM KHẢO -->
+                <section id="sec-tai-lieu" class="page-section hidden fade-in space-y-6">
+                    <div class="border-b border-slate-200 pb-4">
+                        <h2 class="text-2xl font-bold text-slate-900">Tài Liệu Tham Khảo</h2>
+                        <p class="text-sm text-slate-500">Sách giáo khoa điện tử, đề cương ôn tập và tài liệu mở rộng</p>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex items-start space-x-4">
+                            <div class="w-11 h-11 rounded-lg bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-file-pdf text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900">Sách giáo khoa Tin học 10, 11, 12</h3>
+                                <p class="text-sm text-slate-500 mt-1">Tổng hợp bản đọc thử và sách chuyên đề học tập.</p>
+                                <button onclick="showToast('Đang mở liên kết tài liệu...')" class="mt-2 text-sm font-semibold text-purple-700 hover:underline">Xem / Tải về →</button>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex items-start space-x-4">
+                            <div class="w-11 h-11 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-file-word text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900">Ngân hàng câu hỏi trắc nghiệm</h3>
+                                <p class="text-sm text-slate-500 mt-1">Bộ câu hỏi ôn tập giữa kỳ, cuối kỳ và thi Tốt nghiệp THPT.</p>
+                                <button onclick="showToast('Đang mở liên kết tài liệu...')" class="mt-2 text-sm font-semibold text-purple-700 hover:underline">Xem / Tải về →</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. PHẦN MỀM -->
+                <section id="sec-phan-mem" class="page-section hidden fade-in space-y-6">
+                    <div class="border-b border-slate-200 pb-4">
+                        <h2 class="text-2xl font-bold text-slate-900">Phần Mềm Học Tập</h2>
+                        <p class="text-sm text-slate-500">Các công cụ cần thiết phục vụ thực hành môn Tin học</p>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-bold text-slate-900"><i class="fa-brands fa-python text-yellow-600 mr-2"></i>Python (IDLE)</h3>
+                                <p class="text-sm text-slate-500 mt-1">Môi trường lập trình Python chính thức cho Tin học 10.</p>
+                            </div>
+                            <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer" class="mt-4 py-2 bg-sidebar text-white text-sm font-semibold rounded-lg text-center hover:bg-sidebarHover transition">Tải về</a>
+                        </div>
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-bold text-slate-900"><i class="fa-solid fa-code text-blue-600 mr-2"></i>Visual Studio Code</h3>
+                                <p class="text-sm text-slate-500 mt-1">Trình soạn thảo mã nguồn HTML, CSS, JS và Python.</p>
+                            </div>
+                            <a href="https://code.visualstudio.com/" target="_blank" rel="noopener noreferrer" class="mt-4 py-2 bg-sidebar text-white text-sm font-semibold rounded-lg text-center hover:bg-sidebarHover transition">Tải về</a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. LIÊN HỆ -->
+                <section id="sec-lien-he" class="page-section hidden fade-in">
+                    <div class="border-b border-slate-200 pb-4 mb-6">
+                        <h2 class="text-2xl font-bold text-slate-900">Liên Hệ & Góp Ý</h2>
+                    </div>
+                    <form onsubmit="handleContactSubmit(event)" class="max-w-xl space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Họ và tên</label>
+                            <input type="text" required placeholder="Nhập họ tên" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Lớp / Email</label>
+                            <input type="text" required placeholder="VD: 10A1 hoặc email@..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Nội dung</label>
+                            <textarea rows="4" required placeholder="Nhập câu hỏi hoặc góp ý..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+                        </div>
+                        <button type="submit" class="px-6 py-2.5 bg-sidebar text-white font-semibold rounded-lg hover:bg-sidebarHover transition">
+                            <i class="fa-solid fa-paper-plane mr-2"></i> Gửi tin nhắn
+                        </button>
+                    </form>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-sidebar text-slate-300 text-center py-3.5 px-4 text-xs sm:text-sm z-40">
+        © 2026 . Thiết kế bởi <span class="text-white font-semibold">Thầy Trần Nguyễn Khánh Linh</span> - THPT Nguyễn Đình Chiểu
+    </footer>
+
+    <!-- Hộp thông báo (Toast) -->
+    <div id="toast" class="fixed bottom-12 right-5 bg-topbar text-white px-5 py-3 rounded-xl shadow-xl text-sm font-medium transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center space-x-2">
+        <i class="fa-solid fa-circle-info text-purple-300"></i>
+        <span id="toast-msg">Thông báo</span>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        const lessonsData = [
+            { id: 1, grade: '10', title: 'Chủ đề 1: Máy tính và xã hội tri thức', desc: 'Thông tin và xử lý thông tin, thiết bị số và dữ liệu.', type: 'Slide PDF' },
+            { id: 2, grade: '10', title: 'Lập trình Python cơ bản', desc: 'Biến, kiểu dữ liệu, cấu trúc rẽ nhánh và vòng lặp.', type: 'Code & Bài tập' },
+            { id: 3, grade: '11', title: 'Giới thiệu về Cơ sở dữ liệu', desc: 'Khái niệm CSDL, Hệ QTCSDL và mô hình dữ liệu quan hệ.', type: 'Slide PDF' },
+            { id: 4, grade: '11', title: 'Thực hành SQL cơ bản', desc: 'Các câu lệnh CREATE, INSERT, SELECT, UPDATE, DELETE.', type: 'Bài tập SQL' },
+            { id: 5, grade: '12', title: 'Tạo trang Web với HTML & CSS', desc: 'Các thẻ HTML thông dụng và định dạng giao diện cơ bản.', type: 'Code mẫu' },
+            { id: 6, grade: 'tccd', title: 'Tin học cơ bản & Chuyên ngành (TC - CĐ)', desc: 'Giáo trình, bài tập thực hành và đề cương ôn tập hệ Trung cấp - Cao đẳng.', type: 'PDF & Bài tập' }
+        ];
+
+        let currentGradeFilter = 'all';
+
+        function switchTab(tabId, gradeFilter = null) {
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+            const targetSec = document.getElementById('sec-' + tabId);
+            if (targetSec) targetSec.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-link').forEach(link => {
+                if (link.dataset.target === tabId) {
+                    link.classList.add('bg-sidebarActive', 'font-semibold', 'text-white');
+                    link.classList.remove('text-slate-200');
+                } else {
+                    link.classList.remove('bg-sidebarActive', 'font-semibold', 'text-white');
+                    link.classList.add('text-slate-200');
+                }
+            });
+
+            if (tabId === 'giang-day') {
+                filterGrade(gradeFilter || currentGradeFilter);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleSubmenu(menuId, chevronId) {
+            const menu = document.getElementById(menuId);
+            const chevron = document.getElementById(chevronId);
+            menu.classList.toggle('hidden');
+            chevron.classList.toggle('rotate-180');
+        }
+
+        function filterGrade(grade) {
+            currentGradeFilter = grade;
+            document.querySelectorAll('.grade-btn').forEach(btn => {
+                if (btn.dataset.grade === grade) {
+                    btn.className = 'grade-btn px-4 py-2 rounded-lg text-sm font-semibold bg-sidebar text-white shadow-sm transition';
+                } else {
+                    btn.className = 'grade-btn px-4 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition';
+                }
+            });
+            renderLessons();
+        }
+
+        function renderLessons() {
+            const container = document.getElementById('lesson-list');
+            const keyword = (document.getElementById('search-input').value || '').toLowerCase();
+
+            const filtered = lessonsData.filter(item => {
+                const matchGrade = currentGradeFilter === 'all' || item.grade === currentGradeFilter;
+                const matchKeyword = item.title.toLowerCase().includes(keyword) || item.desc.toLowerCase().includes(keyword);
+                return matchGrade && matchKeyword;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center py-10 bg-slate-50 rounded-xl border border-dashed border-slate-300 text-slate-500">Không tìm thấy tài liệu phù hợp.</div>`;
+                return;
+            }
+
+            const gradeNames = { '10': 'Tin học 10', '11': 'Tin học 11', '12': 'Tin học 12', 'tccd': 'Trung cấp - Cao đẳng' };
+
+            container.innerHTML = filtered.map(item => `
+                <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 hover:border-purple-400 transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded bg-purple-100 text-purple-800">${gradeNames[item.grade]}</span>
+                            <span class="text-xs text-slate-400">${item.type}</span>
+                        </div>
+                        <h3 class="font-bold text-slate-900 mb-1">${item.title}</h3>
+                        <p class="text-sm text-slate-500">${item.desc}</p>
+                    </div>
+                    <button onclick="showToast('Đang mở tài liệu: ${item.title}')" class="mt-4 w-full py-2 bg-white hover:bg-purple-50 text-purple-800 font-semibold text-sm rounded-lg border border-slate-200 transition">
+                        Xem / Tải tài liệu
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Toggle Sidebar trên mobile và desktop
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        const toggleBtn = document.getElementById('sidebar-toggle-btn');
+
+        toggleBtn.addEventListener('click', () => {
+            if (window.innerWidth < 768) {
+                sidebar.classList.toggle('-translate-x-full');
+                overlay.classList.toggle('hidden');
+            } else {
+                sidebar.classList.toggle('hidden');
+            }
+        });
+
+        function closeSidebarOnMobile() {
+            if (window.innerWidth < 768) {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            e.target.reset();
+            showToast('Cảm ơn bạn! Tin nhắn đã được gửi (bản demo).');
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        /**
+         * Chuyển đổi tên thư mục tiếng Việt có dấu sang không dấu, chữ thường, viết liền
+         * Ví dụ:
+         *  - "Giới thiệu"           -> "gioithieu"
+         *  - "Tin học 10"           -> "tinhoc10"
+         *  - "Trung cấp - Cao đẳng" -> "trungcap-caodang"
+         */
+        function toSlugPath(vietnameseText) {
+            return vietnameseText
+                .toLowerCase()
+                .normalize('NFD')                     // Tách dấu khỏi chữ cái
+                .replace(/[\u0300-\u036f]/g, '')      // Xóa toàn bộ dấu thanh/mũ
+                .replace(/đ/g, 'd')                   // Chuyển 'đ' thành 'd'
+                .replace(/\s*-\s*/g, '-')             // Giữ lại dấu gạch nối '-' giữa các cụm từ
+                .replace(/\s+/g, '')                  // Xóa khoảng trắng còn lại
+                .replace(/[^a-z0-9-]/g, '');          // Loại bỏ ký tự đặc biệt nếu có
+        }
+
+        /**
+         * Tự động quét text tiếng Việt trên các menu và gán đường dẫn không dấu tương ứng
+         */
+        function autoMapVietnameseMenuLinks() {
+            const baseUrl = 'https://tnklinh2026.github.io/';
+            const parentFolder = toSlugPath('Giảng dạy'); // -> "giangday"
+
+            // Quét các mục menu chính trên sidebar
+            document.querySelectorAll('#sidebar nav > a.nav-link').forEach(link => {
+                const text = link.textContent.trim();
+                if (toSlugPath(text) === 'trangchu') {
+                    link.href = baseUrl;
+                } else {
+                    link.href = `${baseUrl}${toSlugPath(text)}/`;
+                }
+            });
+
+            // Quét các mục menu con trong "Giảng dạy"
+            document.querySelectorAll('#submenu-giangday a').forEach(link => {
+                const text = link.textContent.trim();
+                link.href = `${baseUrl}${parentFolder}/${toSlugPath(text)}/`;
+            });
+        }
+
+        window.onload = function() {
+            autoMapVietnameseMenuLinks();
+            renderLessons();
+        };
+    </script>
+</body>
+</html>
