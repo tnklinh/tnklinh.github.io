@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hệ Thống Dữ Liệu Môn Học | tnklinh</title>
+  <!-- CSS được lưu riêng trong thư mục css. -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Font Awesome cung cấp các icon giống giao diện gốc (cần Internet). -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <!-- PHẦN 1: THANH TIÊU ĐỀ -->
+  <header class="topbar">
+    <a class="brand" href="index.html"><i class="fa-solid fa-server"></i><span>HỆ THỐNG DỮ LIỆU MÔN HỌC</span></a>
+    <button id="sidebar-toggle-btn" class="menu-toggle" type="button" aria-label="Ẩn hoặc hiện menu" aria-expanded="true"><span class="hamburger-lines" aria-hidden="true"><span></span><span></span><span></span></span></button>
+  </header>
+  <div class="layout">
+    <!-- PHẦN 2: MENU BÊN TRÁI -->
+    <aside id="sidebar" class="sidebar">
+      <nav aria-label="Menu chính">
+        <a class="nav-item active" href="index.html"><i class="fa-solid fa-house"></i>Trang chủ</a>
+        <a class="nav-item" href="https://tnklinh.github.io/gioithieu/"><i class="fa-solid fa-info"></i>Giới thiệu</a>
+        <div class="nav-group"><div class="nav-row"><a class="nav-item" href="https://tnklinh.github.io/giangday/"><i class="fa-solid fa-graduation-cap"></i>Giảng dạy</a><button id="submenu-toggle" type="button" aria-label="Đóng mở menu giảng dạy" aria-expanded="true"><i class="fa-solid fa-caret-down"></i></button></div>
+          <div id="submenu-giangday" class="submenu">
+            <a href="https://tnklinh.github.io/giangday/tinhoc10/">Tin học 10</a>
+            <a href="https://tnklinh.github.io/giangday/tinhoc11/">Tin học 11</a>
+            <a href="https://tnklinh.github.io/giangday/tinhoc12/">Tin học 12</a>
+            <a href="https://tnklinh.github.io/giangday/trungcap-caodang/">Trung cấp - Cao đẳng</a>
+          </div></div>
+        <a class="nav-item" href="https://tnklinh.github.io/tailieuthamkhao/"><i class="fa-solid fa-book"></i>Tài liệu tham khảo</a>
+        <a class="nav-item" href="https://tnklinh.github.io/phanmem/"><i class="fa-solid fa-folder"></i>Phần mềm</a>
+        <a class="nav-item" href="https://tnklinh.github.io/lienhe/"><i class="fa-solid fa-address-card"></i>Liên hệ</a>
+      </nav>
+    </aside>
+    <div id="sidebar-overlay" class="overlay" hidden></div>
+    <!-- PHẦN 3: NỘI DUNG TRANG CHỦ -->
+    <main class="main-content">
+      <section class="hero">
+        <div class="hero-text"><h1>HỆ THỐNG DỮ LIỆU MÔN HỌC</h1>
+          <p><i class="fa-solid fa-chalkboard-user"></i> Giáo viên phụ trách: <strong>Thầy Trần Nguyễn Khánh Linh</strong></p>
+          <span class="school"><i class="fa-solid fa-school"></i> Trường THPT Nguyễn Đình Chiểu</span>
+        </div><div class="hero-decoration"><i class="fa-solid fa-laptop-code"></i></div>
+      </section>
+      <!-- Các thẻ dẫn tới trang con, giữ địa chỉ trang web gốc. -->
+      <section class="card-grid" aria-label="Danh mục chính">
+        <a class="card featured" href="https://tnklinh.github.io/giangday/"><span class="ribbon">TRỌNG TÂM</span><div class="card-title"><span class="card-icon"><i class="fa-solid fa-graduation-cap"></i></span><h2>Công Tác Giảng Dạy</h2></div><p>Khung chương trình, hệ thống giáo án, bài giảng lý thuyết và các bài tập thực hành trên lớp.</p></a>
+        <a class="card" href="https://tnklinh.github.io/phanmem/"><div class="card-title"><span class="card-icon"><i class="fa-solid fa-gears"></i></span><h2>Kho Phần Mềm</h2></div><p>Liên kết tải về các công cụ lập trình, phần mềm tiện ích và ứng dụng hỗ trợ quá trình học tập.</p></a>
+        <a class="card" href="https://tnklinh.github.io/tailieuthamkhao/"><div class="card-title"><span class="card-icon"><i class="fa-solid fa-book-open"></i></span><h2>Tài Liệu Tham Khảo</h2></div><p>Sách giáo khoa điện tử, đề cương ôn tập và ngân hàng câu hỏi trắc nghiệm.</p></a>
+        <a class="card" href="https://tnklinh.github.io/lienhe/"><div class="card-title"><span class="card-icon"><i class="fa-solid fa-address-card"></i></span><h2>Liên Hệ &amp; Góp Ý</h2></div><p>Thông tin giáo viên phụ trách và kênh tiếp nhận trao đổi, giải đáp thắc mắc cho học sinh.</p></a>
+      </section>
+      <!-- PHẦN 4: BỘ LỌC BÀI HỌC MẪU, xử lý trong js/script.js -->
+      <section class="lessons" id="bai-hoc"><h2>Danh mục bài học</h2><p>Chọn khối lớp hoặc nhập tên bài học cần tìm.</p>
+        <label for="search-input">Tìm kiếm bài học</label><input id="search-input" type="search" placeholder="Nhập tên bài, chủ đề...">
+        <div class="grade-filters" role="group" aria-label="Lọc theo khối lớp">
+          <button type="button" class="grade-btn selected" data-grade="all">Tất cả</button>
+          <button type="button" class="grade-btn" data-grade="10">Tin học 10</button>
+          <button type="button" class="grade-btn" data-grade="11">Tin học 11</button>
+          <button type="button" class="grade-btn" data-grade="12">Tin học 12</button>
+          <button type="button" class="grade-btn" data-grade="tccd">Trung cấp - Cao đẳng</button>
+        </div><div id="lesson-list" class="lesson-grid" aria-live="polite"></div>
+      </section>
+    </main>
+  </div>
+  <!-- PHẦN 5: CHÂN TRANG -->
+  <footer>© 2026. Thiết kế bởi <strong>Thầy Trần Nguyễn Khánh Linh</strong> - THPT Nguyễn Đình Chiểu</footer>
+  <!-- JavaScript đặt cuối body để HTML được tải trước khi chạy mã. -->
+  <script src="js/script.js"></script>
+</body>
+</html>
