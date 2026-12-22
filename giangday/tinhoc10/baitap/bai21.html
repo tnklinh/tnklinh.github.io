@@ -1,0 +1,2055 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bài 21. Câu lệnh lặp while</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- CodeMirror for Code Editor -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/dracula.min.css"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/python/python.min.js"></script>
+
+    <!-- Pyodide for Browser Python Execution -->
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.23.4/full/pyodide.js"></script>
+
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+      html {
+        font-size: 16px;
+      }
+      body {
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        margin: 0;
+        background-color: #f0f2f5;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      .CodeMirror {
+        height: 100% !important;
+        min-height: 260px;
+        font-family: "Fira Code", monospace;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+      .CodeMirror-scroll {
+        min-height: 260px;
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 9999px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+      .bg-ide-dark {
+        background-color: #1e1e1e;
+      }
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-6px);
+        }
+        75% {
+          transform: translateX(6px);
+        }
+      }
+      .animate-shake {
+        animation: shake 0.4s ease-in-out;
+      }
+      @keyframes bounce-scale {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.2);
+        }
+      }
+      .animate-bounce-scale {
+        animation: bounce-scale 0.5s ease-in-out;
+      }
+    </style>
+  </head>
+  <body
+    class="min-h-screen lg:h-[100dvh] flex flex-col text-slate-800 bg-[#f0f2f5] lg:overflow-hidden"
+  >
+    <!-- Màn hình chờ khi đang tải Python (Pyodide) -->
+    <div
+      id="pyodide-loading-overlay"
+      class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[70] flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4"
+      >
+        <div
+          id="loading-spinner"
+          class="w-12 h-12 border-4 border-blue-100 border-t-blue-600 rounded-full animate-spin mx-auto"
+        ></div>
+        <div>
+          <h2 id="loading-title" class="text-lg font-bold text-slate-800">
+            Đang khởi động môi trường Python...
+          </h2>
+          <p id="loading-desc" class="text-sm text-slate-500 mt-1">
+            Vui lòng đợi giây lát để tránh lỗi khi chạy và chấm bài.
+          </p>
+        </div>
+        <button
+          id="reload-page-btn"
+          onclick="window.location.reload()"
+          class="hidden w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition cursor-pointer"
+        >
+          Tải lại trang
+        </button>
+      </div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header
+      class="bg-white min-h-[46px] flex flex-wrap items-center justify-between gap-2 px-4 py-1.5 shrink-0 border-b border-slate-200 shadow-2xs"
+    >
+      <div class="flex flex-wrap items-center gap-2 min-w-0">
+        <a
+          href="https://tnklinh.github.io/"
+          class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg border border-slate-200 transition-colors shrink-0"
+        >
+          <svg
+            class="w-3.5 h-3.5 text-blue-600 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+            ></path>
+          </svg>
+          <span>Trang chủ</span>
+        </a>
+        <a
+          href="https://tnklinh.github.io/giangday/tinhoc10/"
+          class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg border border-indigo-200 transition-colors shrink-0"
+        >
+          <svg
+            class="w-3.5 h-3.5 text-indigo-600 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+            ></path>
+          </svg>
+          <span>Tin học 10</span>
+        </a>
+        <h1
+          class="font-bold text-slate-800 text-sm tracking-tight leading-snug break-words"
+        >
+          Bài 21. Câu lệnh lặp while
+        </h1>
+        <div
+          id="status-badge"
+          class="flex items-center text-[11px] font-medium text-yellow-700 bg-yellow-50 px-2 py-0.5 rounded-full border border-yellow-200 shrink-0"
+        >
+          Đang tải Pyodide...
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="open-stats-btn"
+          class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1 rounded-lg border border-emerald-200 transition-colors cursor-pointer"
+        >
+          <svg
+            class="w-3.5 h-3.5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+            ></path>
+          </svg>
+          <span>Thống kê báo cáo</span>
+        </button>
+        <span
+          class="hidden sm:inline-flex text-[11px] font-medium text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200"
+          >Tin học 10 • Python Lab</span
+        >
+      </div>
+    </header>
+
+    <!-- Main 3-Column Workspace -->
+    <div
+      class="flex-1 flex flex-col lg:flex-row lg:overflow-hidden p-2 gap-2 lg:gap-0 w-full max-w-full"
+    >
+      <!-- Left Column: Task Instructions -->
+      <aside
+        id="col-left"
+        class="w-full lg:w-[32%] lg:min-w-[260px] bg-white rounded-xl border border-slate-200 flex flex-col shrink-0 shadow-sm min-w-0"
+      >
+        <div class="flex-1 lg:overflow-y-auto flex flex-col break-words">
+          <div class="p-3 sm:p-3.5 pb-2.5">
+            <div
+              class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5"
+            >
+              <span
+                id="lesson-label"
+                class="text-[10px] font-bold text-slate-400 uppercase tracking-wider"
+                >BÀI 21. CÂU LỆNH LẶP WHILE</span
+              >
+              <span
+                id="q-level"
+                class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100 shrink-0"
+                >Nhận biết</span
+              >
+            </div>
+
+            <h2
+              id="q-title"
+              class="text-[15px] font-bold text-slate-900 mb-1.5 leading-snug"
+            ></h2>
+            <div
+              id="q-desc"
+              class="text-[12.5px] text-slate-700 mb-2.5 leading-[1.45] space-y-1.5 overflow-x-auto"
+            ></div>
+
+            <!-- Instruction Box -->
+            <div
+              class="mb-2.5 bg-blue-50/60 rounded-lg p-2.5 border border-blue-100"
+            >
+              <div
+                class="flex items-center space-x-1.5 text-blue-800 font-semibold text-xs mb-1"
+              >
+                <svg
+                  class="w-3.5 h-3.5 text-amber-500 shrink-0"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.34.208-.646.477-.859a4 4 0 10-4.954 0c.27.213.462.519.476.859h4.002z"
+                  ></path>
+                </svg>
+                <span>Yêu cầu thực hiện (Viết bên tab main.py):</span>
+              </div>
+              <ol
+                id="q-reqs"
+                class="list-decimal list-inside text-[12px] text-blue-900/90 space-y-1 ml-0.5 leading-[1.4]"
+              ></ol>
+            </div>
+
+            <!-- Rubric -->
+            <div>
+              <h3
+                class="font-bold text-slate-800 text-xs uppercase tracking-wide mb-1.5 border-t border-slate-100 pt-2"
+              >
+                Phiếu tiêu chí
+              </h3>
+              <ul
+                id="q-criteria"
+                class="text-[11.5px] text-slate-600 space-y-1.5"
+              ></ul>
+            </div>
+          </div>
+
+          <!-- Footer Actions -->
+          <div
+            class="bg-slate-50/90 border-t border-slate-200/80 px-3 py-2.5 flex flex-col space-y-2 shrink-0 mt-1"
+          >
+            <div class="flex flex-wrap sm:flex-nowrap gap-2">
+              <button
+                id="grade-btn"
+                disabled
+                class="flex-1 min-w-[120px] h-8 bg-[#1c1c1e] hover:bg-black disabled:opacity-50 text-white px-2.5 rounded-lg flex items-center justify-center space-x-1.5 font-medium transition-colors shadow-sm text-xs cursor-pointer"
+              >
+                <svg
+                  class="w-3.5 h-3.5 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                  ></path>
+                </svg>
+                <span>Chấm bài</span>
+                <span
+                  class="hidden xl:inline text-slate-400 text-[10px] border border-slate-600 px-1 rounded bg-slate-800"
+                  >Ctrl+↵</span
+                >
+              </button>
+              <button
+                id="submit-btn"
+                disabled
+                class="flex-1 min-w-[100px] h-8 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white px-2.5 rounded-lg flex items-center justify-center space-x-1.5 font-medium transition-colors shadow-sm text-xs cursor-pointer"
+              >
+                <svg
+                  class="w-3.5 h-3.5 shrink-0"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"
+                  ></path>
+                </svg>
+                <span>Nộp bài</span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <button
+                id="prev-btn"
+                class="h-8 text-slate-600 hover:text-slate-900 disabled:opacity-30 transition-colors flex items-center px-2.5 rounded-lg hover:bg-slate-200/70 text-xs font-medium cursor-pointer"
+              >
+                <svg
+                  class="w-3.5 h-3.5 mr-1"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M15 19l-7-7 7-7"
+                  ></path>
+                </svg>
+                Trước
+              </button>
+
+              <div class="flex items-center gap-2.5">
+                <div
+                  id="score-circle"
+                  class="w-10 h-10 rounded-full border-2 border-dashed border-red-500 flex items-center justify-center text-red-500 font-bold text-sm bg-white transition-colors duration-300 shadow-2xs"
+                >
+                  <span id="score-text">0/3</span>
+                </div>
+                <span
+                  id="page-indicator"
+                  class="text-slate-600 bg-slate-200/70 px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
+                  >Câu 1 / 3</span
+                >
+              </div>
+
+              <button
+                id="next-btn"
+                class="h-8 text-slate-600 hover:text-slate-900 disabled:opacity-30 transition-colors flex items-center px-2.5 rounded-lg hover:bg-slate-200/70 text-xs font-medium cursor-pointer"
+              >
+                Sau
+                <svg
+                  class="w-3.5 h-3.5 ml-1"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 5l7 7-7 7"
+                  ></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Resizer Left -->
+      <div
+        id="drag-left"
+        title="Kéo để thay đổi độ rộng"
+        class="hidden lg:flex w-2.5 cursor-col-resize justify-center items-center group shrink-0 z-10 select-none"
+      >
+        <div
+          class="w-1 h-10 bg-slate-300 group-hover:bg-blue-500 rounded-full transition-colors"
+        ></div>
+      </div>
+
+      <!-- Middle Column: Code Editor -->
+      <main
+        id="col-main"
+        class="w-full lg:flex-1 flex flex-col bg-[#1e1e1e] rounded-xl overflow-hidden border border-slate-200 shadow-sm min-h-[340px] lg:min-h-0 min-w-[240px]"
+      >
+        <!-- Editor Tab -->
+        <div
+          class="flex bg-[#1e1e1e] border-b border-[#2d2d2d] text-xs h-9 shrink-0"
+        >
+          <div
+            class="flex items-center px-3.5 bg-[#1e1e1e] text-slate-200 border-t-2 border-orange-500 font-medium"
+          >
+            <span class="w-2 h-2 rounded-full bg-orange-400 mr-2"></span>
+            main.py
+          </div>
+        </div>
+
+        <!-- CodeMirror Container -->
+        <div class="flex-1 relative bg-ide-dark min-h-[260px]">
+          <textarea id="code-editor"></textarea>
+        </div>
+
+        <!-- Bottom Toolbar -->
+        <div
+          class="bg-[#1e1e1e] px-3 py-1.5 flex flex-wrap items-center gap-3 text-xs font-medium border-t border-[#2d2d2d] shrink-0"
+        >
+          <button
+            id="run-btn"
+            disabled
+            class="flex items-center text-slate-300 hover:text-white disabled:opacity-50 py-1 px-1.5 rounded hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            <svg
+              class="w-3.5 h-3.5 mr-1.5 text-green-500"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
+                clip-rule="evenodd"
+              ></path>
+            </svg>
+            Chạy lại
+          </button>
+          <button
+            id="copy-btn"
+            class="flex items-center text-slate-300 hover:text-white py-1 px-1.5 rounded hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            <svg
+              class="w-3.5 h-3.5 mr-1.5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+              ></path>
+            </svg>
+            Chép mã
+          </button>
+          <button
+            id="download-btn"
+            class="flex items-center text-slate-300 hover:text-white py-1 px-1.5 rounded hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            <svg
+              class="w-3.5 h-3.5 mr-1.5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+              ></path>
+            </svg>
+            Tải mã
+          </button>
+          <button
+            id="reset-btn"
+            class="flex items-center text-slate-300 hover:text-white py-1 px-1.5 rounded hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            <svg
+              class="w-3.5 h-3.5 mr-1.5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+              ></path>
+            </svg>
+            Làm lại
+          </button>
+        </div>
+      </main>
+
+      <!-- Resizer Right -->
+      <div
+        id="drag-right"
+        title="Kéo để thay đổi độ rộng"
+        class="hidden lg:flex w-2.5 cursor-col-resize justify-center items-center group shrink-0 z-10 select-none"
+      >
+        <div
+          class="w-1 h-10 bg-slate-300 group-hover:bg-blue-500 rounded-full transition-colors"
+        ></div>
+      </div>
+
+      <!-- Right Column: Output Terminal & Hints -->
+      <aside
+        id="col-right"
+        class="w-full lg:w-[27%] lg:min-w-[240px] flex flex-col shrink-0 min-h-[340px] lg:min-h-0 min-w-0"
+      >
+        <div
+          class="flex-1 bg-white rounded-xl border border-slate-200 flex flex-col shadow-sm overflow-hidden"
+        >
+          <!-- Tabs Header -->
+          <div
+            class="h-10 bg-white border-b border-slate-200 flex items-center px-3 justify-between relative shrink-0"
+          >
+            <div class="flex space-x-1.5 shrink-0">
+              <div class="w-2.5 h-2.5 rounded-full bg-red-400"></div>
+              <div class="w-2.5 h-2.5 rounded-full bg-yellow-400"></div>
+              <div class="w-2.5 h-2.5 rounded-full bg-green-400"></div>
+            </div>
+
+            <div
+              class="flex bg-slate-100 rounded-full p-0.5 text-xs border border-slate-200 whitespace-nowrap"
+            >
+              <button
+                id="tab-terminal-btn"
+                class="px-3 py-0.5 bg-white shadow-sm rounded-full text-slate-800 font-medium transition-all cursor-pointer"
+              >
+                Bài làm
+              </button>
+              <button
+                id="tab-hint-btn"
+                class="px-3 py-0.5 text-slate-500 hover:text-slate-800 font-medium transition-all rounded-full cursor-pointer"
+              >
+                Hướng dẫn
+              </button>
+            </div>
+
+            <div class="w-8 shrink-0 hidden sm:block"></div>
+          </div>
+
+          <!-- Terminal Tab Content -->
+          <div
+            id="tab-terminal-content"
+            class="flex-1 flex flex-col bg-[#1e1e1e] relative overflow-hidden"
+          >
+            <div
+              id="terminal-output"
+              class="flex-1 p-3.5 text-xs sm:text-[13px] font-mono whitespace-pre-wrap break-words overflow-y-auto text-slate-200 leading-relaxed"
+            >
+              <span class="text-slate-500 italic"
+                >Kết quả chạy mã sẽ hiển thị ở đây...</span
+              >
+            </div>
+            <div
+              class="border-t border-[#2d2d2d] bg-[#1e1e1e] py-1.5 px-3 text-[11px] shrink-0"
+            >
+              <span id="test-status" class="text-slate-400"
+                >Sẵn sàng chạy mã...</span
+              >
+            </div>
+          </div>
+
+          <!-- Hint Tab Content -->
+          <div
+            id="tab-hint-content"
+            class="hidden flex-1 flex-col p-3.5 overflow-y-auto bg-white break-words select-none"
+          >
+            <h3
+              class="font-bold text-slate-800 text-xs uppercase tracking-wide mb-1.5"
+            >
+              Kết quả mẫu mong muốn:
+            </h3>
+            <div
+              id="hint-expected"
+              class="bg-slate-100 p-2.5 rounded-lg font-mono text-xs text-slate-800 mb-4 border border-slate-200 whitespace-pre-wrap overflow-x-auto"
+            ></div>
+
+            <h3
+              class="font-bold text-slate-800 text-xs uppercase tracking-wide mb-1.5"
+            >
+              Gợi ý cấu trúc lệnh (Không sao chép nguyên văn):
+            </h3>
+            <p
+              id="hint-text"
+              class="text-[12.5px] text-slate-600 mb-2.5 leading-relaxed"
+            ></p>
+            <div
+              class="bg-blue-50 border border-blue-100 p-2.5 rounded-lg overflow-x-auto"
+            >
+              <code
+                id="hint-code"
+                class="text-xs font-mono text-blue-700 whitespace-pre"
+              ></code>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Modal Nhập thông tin Học sinh -->
+    <div
+      id="submit-modal"
+      class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-3 overflow-y-auto"
+    >
+      <div
+        class="bg-white rounded-xl shadow-2xl w-full max-w-[500px] flex flex-col overflow-hidden my-auto"
+      >
+        <div
+          class="flex justify-between items-center p-4 border-b border-slate-100 gap-2"
+        >
+          <h3
+            id="submit-modal-title"
+            class="text-lg sm:text-xl font-bold text-slate-800 leading-snug"
+          >
+            Nộp bài - Bài 21 - Câu 1
+          </h3>
+          <button
+            id="close-submit-modal"
+            class="text-slate-400 hover:text-slate-600 transition-colors p-1 shrink-0 cursor-pointer"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              ></path>
+            </svg>
+          </button>
+        </div>
+        <div class="p-4 sm:p-5 space-y-4">
+          <div
+            class="bg-blue-50 border border-blue-100 rounded-lg p-3 flex items-start space-x-3 text-blue-800 text-sm"
+          >
+            <svg
+              class="w-5 h-5 text-blue-600 shrink-0 mt-0.5"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                clip-rule="evenodd"
+              ></path>
+            </svg>
+            <span id="submit-modal-banner" class="leading-relaxed"
+              >Em đang nộp kết quả thực hành cho <b>Bài 21 - Câu 1</b>.</span
+            >
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1"
+              >Họ và tên học sinh:</label
+            >
+            <input
+              type="text"
+              id="student-name"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+              placeholder="Ví dụ: Nguyễn Văn A"
+            />
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3 sm:gap-4">
+            <div class="flex-1">
+              <label class="block text-sm font-medium text-slate-700 mb-1"
+                >Lớp:</label
+              >
+              <input
+                type="text"
+                id="student-class"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                placeholder="Ví dụ: 10A1"
+              />
+            </div>
+            <div class="flex-1">
+              <label class="block text-sm font-medium text-slate-700 mb-1"
+                >Số thứ tự (STT):</label
+              >
+              <input
+                type="number"
+                id="student-id"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                placeholder="Ví dụ: 15"
+              />
+            </div>
+          </div>
+        </div>
+        <div
+          class="p-4 border-t border-slate-100 bg-slate-50 flex flex-wrap justify-end gap-2 sm:gap-3"
+        >
+          <button
+            id="cancel-submit"
+            class="px-4 sm:px-5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors shadow-sm cursor-pointer"
+          >
+            Hủy
+          </button>
+          <button
+            id="confirm-submit"
+            class="px-4 sm:px-5 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow-sm flex items-center space-x-2 cursor-pointer"
+          >
+            <svg
+              class="w-4 h-4 shrink-0"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+            >
+              <path
+                d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"
+              ></path>
+            </svg>
+            <span>Nộp & Xem kết quả</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Kết Quả Nộp Bài -->
+    <div
+      id="result-modal"
+      class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-3 overflow-y-auto"
+    >
+      <div
+        class="bg-white rounded-xl shadow-2xl w-full max-w-[450px] flex flex-col overflow-hidden my-auto"
+      >
+        <div
+          class="flex justify-between items-center p-4 border-b border-slate-100"
+        >
+          <h3 class="text-lg sm:text-xl font-bold text-slate-800">
+            Kết quả nộp bài
+          </h3>
+          <button
+            id="close-result-modal"
+            class="text-slate-400 hover:text-slate-600 transition-colors p-1 cursor-pointer"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              ></path>
+            </svg>
+          </button>
+        </div>
+        <div class="p-5 sm:p-6 flex flex-col items-center">
+          <div class="text-yellow-400 mb-3">
+            <svg
+              class="w-14 h-14 sm:w-16 sm:h-16 drop-shadow-md"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+            >
+              <path
+                d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"
+              ></path>
+            </svg>
+          </div>
+          <h2
+            id="result-student-info"
+            class="text-xl sm:text-2xl font-bold text-slate-800 text-center mb-1 break-words"
+          >
+            ...
+          </h2>
+          <p
+            id="result-task-info"
+            class="text-slate-500 mb-4 font-medium text-center"
+          >
+            ...
+          </p>
+          <div
+            class="bg-green-50 text-green-600 border border-green-200 px-3 sm:px-4 py-1.5 rounded-full flex items-center space-x-2 text-xs sm:text-sm font-semibold mb-4 text-center"
+          >
+            <svg
+              class="w-4 h-4 shrink-0"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+            >
+              <path
+                d="M5.5 13a3.5 3.5 0 01-.369-6.98 4 4 0 117.753-1.977A4.5 4.5 0 1113.5 13H11V9.413l1.293 1.293a1 1 0 001.414-1.414l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13H5.5z"
+              ></path>
+              <path d="M9 13h2v5a1 1 0 11-2 0v-5z"></path>
+            </svg>
+            <span>Đã lưu điểm lên hệ thống CSDL</span>
+          </div>
+          <div class="w-full space-y-2 mb-4">
+            <div
+              class="flex justify-between items-center py-2.5 border-b border-slate-100 gap-2"
+            >
+              <span class="text-slate-600 font-medium text-sm"
+                >Số tiêu chí hoàn thành:</span
+              >
+              <span
+                id="result-criteria-count"
+                class="font-bold text-slate-800 text-base sm:text-lg shrink-0"
+                >0 / 0</span
+              >
+            </div>
+            <div
+              class="flex justify-between items-center py-2.5 border-b border-slate-100 gap-2"
+            >
+              <span class="text-slate-600 font-medium text-sm"
+                >Điểm (Thang 10):</span
+              >
+              <span
+                id="result-score"
+                class="font-bold text-blue-600 text-2xl sm:text-3xl shrink-0"
+                >0.0</span
+              >
+            </div>
+          </div>
+          <p
+            id="result-message"
+            class="text-slate-500 italic text-center text-sm mb-4 leading-relaxed"
+          >
+            ...
+          </p>
+
+          <!-- Khối thống kê nhanh sau khi nộp bài -->
+          <div
+            id="result-quick-stats"
+            class="w-full mb-4 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 hidden"
+          >
+            <div
+              class="text-[11px] font-bold text-emerald-800 uppercase tracking-wide text-center mb-2"
+            >
+              Thống kê mức độ: <span id="rqs-level">Nhận biết</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div
+                class="bg-white rounded-lg py-1.5 px-1 border border-emerald-100"
+              >
+                <div class="text-[10px] text-slate-500">Lượt nộp</div>
+                <div
+                  id="rqs-total"
+                  class="text-sm font-extrabold text-blue-900"
+                >
+                  0
+                </div>
+              </div>
+              <div
+                class="bg-white rounded-lg py-1.5 px-1 border border-emerald-100"
+              >
+                <div class="text-[10px] text-slate-500">Điểm TB</div>
+                <div
+                  id="rqs-avg"
+                  class="text-sm font-extrabold text-emerald-700"
+                >
+                  0
+                </div>
+              </div>
+              <div
+                class="bg-white rounded-lg py-1.5 px-1 border border-emerald-100"
+              >
+                <div class="text-[10px] text-slate-500">Tỉ lệ đạt</div>
+                <div
+                  id="rqs-pass"
+                  class="text-sm font-extrabold text-indigo-700"
+                >
+                  0%
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="w-full flex flex-col sm:flex-row gap-2.5 sm:gap-3 mb-2.5">
+            <button
+              id="btn-download-py"
+              class="flex-1 py-2.5 px-3 border-2 border-orange-200 text-orange-600 hover:bg-orange-50 font-bold rounded-lg transition-colors flex items-center justify-center space-x-2 text-sm cursor-pointer"
+            >
+              <svg
+                class="w-5 h-5 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"
+                ></path>
+              </svg>
+              <span>Tải Code (.py)</span>
+            </button>
+            <button
+              id="btn-download-txt"
+              class="flex-1 py-2.5 px-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition-colors flex items-center justify-center space-x-2 text-sm cursor-pointer"
+            >
+              <svg
+                class="w-5 h-5 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                ></path>
+              </svg>
+              <span>Tải Phiếu (.txt)</span>
+            </button>
+          </div>
+          <button
+            id="btn-view-stats-after-submit"
+            class="w-full py-2.5 mb-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg transition-colors text-sm flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+              ></path>
+            </svg>
+            <span>Xem thống kê báo cáo</span>
+          </button>
+          <button
+            id="btn-close-result"
+            class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg transition-colors text-sm cursor-pointer"
+          >
+            Đóng cửa sổ
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Thống Kê Báo Cáo -->
+    <div
+      id="stats-modal"
+      class="fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] hidden items-center justify-center z-[60] p-3 sm:p-4 overflow-y-auto"
+    >
+      <div
+        class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden my-auto"
+      >
+        <!-- Header -->
+        <div
+          class="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b border-slate-200 bg-white"
+        >
+          <div class="flex items-center gap-2.5">
+            <div
+              class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center"
+            >
+              <svg
+                class="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                ></path>
+              </svg>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-800">
+              Thống kê báo cáo kết quả thực hành
+            </h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              id="stats-refresh-btn"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-200 cursor-pointer"
+            >
+              <svg
+                class="w-3.5 h-3.5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                ></path>
+              </svg>
+              Làm mới
+            </button>
+            <a
+              id="stats-sheet-link"
+              href="#"
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg border border-blue-200"
+            >
+              <svg
+                class="w-3.5 h-3.5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                ></path>
+              </svg>
+              Mở bảng tính
+            </a>
+            <button
+              id="close-stats-modal"
+              class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
+            >
+              <svg
+                class="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M6 18L18 6M6 6l12 12"
+                ></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Thanh chọn mức độ -->
+        <div
+          class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center gap-2 flex-wrap"
+        >
+          <span class="text-xs font-semibold text-slate-600 mr-1"
+            >Chọn mức độ:</span
+          >
+          <button
+            data-level="Nhận biết"
+            class="stats-lv-btn px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white shadow-sm cursor-pointer"
+          >
+            Nhận biết
+          </button>
+          <button
+            data-level="Thông hiểu"
+            class="stats-lv-btn px-3.5 py-1 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 cursor-pointer"
+          >
+            Thông hiểu
+          </button>
+          <button
+            data-level="Vận dụng"
+            class="stats-lv-btn px-3.5 py-1 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 cursor-pointer"
+          >
+            Vận dụng
+          </button>
+        </div>
+
+        <!-- Nội dung báo cáo -->
+        <div id="stats-body" class="p-5 overflow-y-auto space-y-5 bg-white">
+          <div class="text-center py-10 text-slate-500 text-sm">
+            Đang tải dữ liệu thống kê...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div
+      id="toast-box"
+      class="fixed bottom-4 right-4 left-4 sm:left-auto max-w-md z-[80] hidden items-center space-x-2 px-4 py-3 rounded-lg shadow-lg text-sm font-medium text-white transition-all"
+    ></div>
+
+    <script>
+      const STATS_API_URL =
+        "https://script.google.com/macros/s/AKfycbylht1Xoe-dyRg2Cws4_SzrhWe_LBSDlXeSbDC9wggGfXD0aGvr0xYcJ1BfZgqd4s73/exec";
+      let statsCache = null;
+      let currentStatsLevel = "Nhận biết";
+
+      const cleanPythonCode = (code) =>
+        code
+          .split("\n")
+          .filter((line) => !line.trim().startsWith("#"))
+          .join("\n");
+
+      let toastTimer = null;
+      function showToast(message, type = "info") {
+        const toast = document.getElementById("toast-box");
+        const bgClass =
+          type === "error"
+            ? "bg-red-600"
+            : type === "success"
+              ? "bg-green-600"
+              : "bg-slate-800";
+        toast.className = `fixed bottom-5 right-5 z-[80] flex items-center space-x-2 px-4 py-3 rounded-lg shadow-lg text-sm font-medium text-white transition-all ${bgClass}`;
+        toast.innerText = message;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add("hidden");
+          toast.classList.remove("flex");
+        }, 3000);
+      }
+
+      const lessonInfo = {
+        number: "21",
+        shortName: "Bài 21",
+        fullName: "Bài 21. Câu lệnh lặp while",
+      };
+
+      const questions = [
+        {
+          title: "Câu 1: Phần tử lớn nhất của dãy 1, 4, 7, 10,... nhỏ hơn 100",
+          level: "Nhận biết",
+          desc: "Cho dãy số cách đều <code class='bg-slate-100 px-1 rounded font-mono text-blue-600'>1, 4, 7, 10, ...</code> (mỗi số hạng sau hơn số hạng trước 3 đơn vị). Sử dụng câu lệnh lặp <code class='bg-slate-100 px-1 rounded font-mono text-blue-600'>while</code> để tìm và in ra màn hình phần tử lớn nhất của dãy nhưng <b>nhỏ hơn 100</b> theo mẫu:<span class='font-mono text-[11.5px] bg-slate-100 px-2 py-1 mt-1.5 rounded block leading-snug'>Phần tử lớn nhất nhỏ hơn 100 là: 97</span>",
+          reqs: `<li>Sử dụng câu lệnh lặp <code class="text-blue-600 font-mono">while</code> với điều kiện lặp phù hợp.</li>
+                       <li>Khởi tạo biến từ <code class="text-blue-600 font-mono">1</code> và tăng thêm <code class="text-blue-600 font-mono">3</code> sau mỗi lần lặp.</li>
+                       <li>In ra kết quả theo đúng mẫu (không gõ sẵn số <code class="text-blue-600 font-mono">97</code>).</li>`,
+          criteria: [
+            {
+              text: "Có sử dụng câu lệnh lặp while",
+              check: (code, out) => /\bwhile\b/.test(cleanPythonCode(code)),
+            },
+            {
+              text: "Có cập nhật bước nhảy tăng thêm 3 trong vòng lặp (không gõ sẵn 97)",
+              check: (code, out) => {
+                const c = cleanPythonCode(code);
+                return /\+\s*3\b|\+=\s*3\b/.test(c) && !/\b97\b/.test(c);
+              },
+            },
+            {
+              text: 'In ra màn hình chính xác "Phần tử lớn nhất nhỏ hơn 100 là: 97"',
+              check: (code, out) => {
+                const c = cleanPythonCode(code);
+                return (
+                  !/\b97\b/.test(c) &&
+                  out.trim().replace(/\s+/g, " ") ===
+                    "Phần tử lớn nhất nhỏ hơn 100 là: 97"
+                );
+              },
+            },
+          ],
+          expected: "Phần tử lớn nhất nhỏ hơn 100 là: 97",
+          hintDesc:
+            "Nếu tăng <code class='text-blue-600 font-bold'>k = k + 3</code> trong vòng lặp <code class='text-blue-600 font-bold'>while k &lt; 100:</code> thì khi dừng lặp, <code class='text-blue-600 font-bold'>k</code> đã vượt qua 100 thành <code class='text-blue-600 font-bold'>100</code>. Vì vậy em cần đặt điều kiện dừng trước khi vượt quá <code class='text-blue-600 font-bold'>100</code>.",
+          hintCode:
+            'k = <giá trị đầu>\nwhile <điều kiện tiếp tục lặp>:\n    k = k + <bước nhảy>\nprint("<Thông báo theo mẫu>", k)',
+        },
+        {
+          title:
+            "Câu 2: Đếm số thỏa mãn điều kiện trong 100 số tự nhiên đầu tiên",
+          level: "Thông hiểu",
+          desc: "Sử dụng câu lệnh lặp <code class='bg-slate-100 px-1 rounded font-mono text-blue-600'>while</code> để đếm xem trong dãy <b>100 số tự nhiên đầu tiên</b> (từ <code class='bg-slate-100 px-1 rounded font-mono text-blue-600'>0</code> đến <code class='bg-slate-100 px-1 rounded font-mono text-blue-600'>99</code>) có bao nhiêu số thỏa mãn điều kiện: <b>hoặc chia hết cho 5 hoặc chia cho 3 dư 1</b>. In kết quả ra theo mẫu:<span class='font-mono text-[11.5px] bg-slate-100 px-2 py-1 mt-1.5 rounded block leading-snug'>Số lượng các số thỏa mãn là: 47</span>",
+          reqs: `<li>Sử dụng câu lệnh lặp <code class="text-blue-600 font-mono">while</code> để duyệt qua 100 số tự nhiên đầu tiên (<code class="text-blue-600 font-mono">0</code> đến <code class="text-blue-600 font-mono">99</code>).</li>
+                       <li>Kết hợp <code class="text-blue-600 font-mono">if</code> với toán tử lôgic <code class="text-blue-600 font-mono">or</code> và phép chia lấy dư <code class="text-blue-600 font-mono">%</code>.</li>
+                       <li>Dùng biến đếm và in kết quả theo đúng mẫu (không gõ sẵn số <code class="text-blue-600 font-mono">47</code>).</li>`,
+          criteria: [
+            {
+              text: "Có sử dụng câu lệnh lặp while để duyệt dãy số",
+              check: (code, out) => /\bwhile\b/.test(cleanPythonCode(code)),
+            },
+            {
+              text: "Có sử dụng câu lệnh if kết hợp toán tử or và phép chia lấy dư (%)",
+              check: (code, out) => {
+                const c = cleanPythonCode(code);
+                return /\bif\b/.test(c) && /\bor\b/.test(c) && c.includes("%");
+              },
+            },
+            {
+              text: "Đếm và in ra chính xác kết quả là 47 (không gõ cứng đáp án)",
+              check: (code, out) => {
+                const c = cleanPythonCode(code);
+                return (
+                  !/\b47\b/.test(c) &&
+                  out.trim().replace(/\s+/g, " ") ===
+                    "Số lượng các số thỏa mãn là: 47"
+                );
+              },
+            },
+          ],
+          expected: "Số lượng các số thỏa mãn là: 47",
+          hintDesc:
+            "100 số tự nhiên đầu tiên tính từ <code class='text-blue-600 font-bold'>0</code> đến <code class='text-blue-600 font-bold'>99</code> (<code class='text-blue-600 font-bold'>while k &lt; 100:</code>). Số chia hết cho 5 là <code class='text-blue-600 font-bold'>k % 5 == 0</code>, số chia cho 3 dư 1 là <code class='text-blue-600 font-bold'>k % 3 == 1</code>.",
+          hintCode:
+            'k = 0\ncount = 0\nwhile <điều kiện duyệt 100 số>:\n    if <điều kiện 1> or <điều kiện 2>:\n        count = count + 1\n    <tăng biến k thêm 1>\nprint("<Thông báo theo mẫu>", count)',
+        },
+        {
+          title: "Câu 3: In bảng các số tự nhiên từ 1 đến 100 thành 10 hàng",
+          level: "Vận dụng",
+          desc: "Sử dụng câu lệnh lặp <code class='bg-slate-100 px-1 rounded font-mono text-blue-600'>while</code> để in các số tự nhiên từ <code class='bg-slate-100 px-1 rounded font-mono text-blue-600'>1</code> đến <code class='bg-slate-100 px-1 rounded font-mono text-blue-600'>100</code> ra màn hình thành <b>10 hàng, mỗi hàng 10 số</b> (các số trên cùng một hàng cách nhau bởi 1 dấu cách):<span class='font-mono text-[11px] bg-slate-100 px-2 py-1 mt-1.5 rounded block leading-snug whitespace-pre'>1 2 3 4 5 6 7 8 9 10\n11 12 13 14 15 16 17 18 19 20\n...\n91 92 93 94 95 96 97 98 99 100</span>",
+          reqs: `<li>Sử dụng câu lệnh lặp <code class="text-blue-600 font-mono">while</code> duyệt các số từ <code class="text-blue-600 font-mono">1</code> đến <code class="text-blue-600 font-mono">100</code>.</li>
+                       <li>Dùng <code class="text-blue-600 font-mono">if k % 10 == 0:</code> để in số ở cuối hàng và tự xuống dòng, ngược lại dùng <code class="text-blue-600 font-mono">print(k, end=" ")</code>.</li>
+                       <li>Hiển thị đủ 10 dòng, mỗi dòng gồm đúng 10 số liên tiếp.</li>`,
+          criteria: [
+            {
+              text: "Có sử dụng câu lệnh lặp while",
+              check: (code, out) => /\bwhile\b/.test(cleanPythonCode(code)),
+            },
+            {
+              text: 'Có dùng điều kiện chia hết cho 10 (%) và tham số end=" " để ngắt dòng',
+              check: (code, out) => {
+                const c = cleanPythonCode(code);
+                return (
+                  c.includes("%") && c.includes("10") && /\bend\s*=/.test(c)
+                );
+              },
+            },
+            {
+              text: "Đầu ra hiển thị thành đúng 10 dòng riêng biệt",
+              check: (code, out) =>
+                out
+                  .trim()
+                  .split("\n")
+                  .map((l) => l.trim())
+                  .filter(Boolean).length === 10,
+            },
+            {
+              text: "Toàn bộ 100 số từ 1 đến 100 được in chính xác trên 10 hàng",
+              check: (code, out) => {
+                const lines = out
+                  .trim()
+                  .split("\n")
+                  .map((l) => l.trim().replace(/\s+/g, " "))
+                  .filter(Boolean);
+                if (lines.length !== 10) return false;
+                for (let r = 0; r < 10; r++) {
+                  const expectedRow = Array.from(
+                    { length: 10 },
+                    (_, j) => r * 10 + j + 1,
+                  ).join(" ");
+                  if (lines[r] !== expectedRow) return false;
+                }
+                return true;
+              },
+            },
+          ],
+          expected:
+            "1 2 3 4 5 6 7 8 9 10\n11 12 13 14 15 16 17 18 19 20\n21 22 23 24 25 26 27 28 29 30\n...\n91 92 93 94 95 96 97 98 99 100",
+          hintDesc:
+            "Tương tự Nhiệm vụ 2 trong SGK trang 110: với mỗi số <code class='text-blue-600 font-bold'>k</code> từ <code class='text-blue-600 font-bold'>1</code> đến <code class='text-blue-600 font-bold'>100</code>, nếu <code class='text-blue-600 font-bold'>k % 10 == 0</code> thì dùng <code class='text-blue-600 font-bold'>print(k)</code> để xuống dòng, ngược lại dùng <code class='text-blue-600 font-bold'>print(k, end=\" \")</code> để in trên cùng hàng.",
+          hintCode:
+            'k = 1\nwhile <điều kiện k đến 100>:\n    if <điều kiện số ở cuối hàng>:\n        print(k)\n    else:\n        print(k, end=" ")\n    <tăng biến k thêm 1>',
+        },
+      ];
+
+      const defaultCodes = [
+        "# Dùng vòng lặp while tìm phần tử lớn nhất của dãy 1, 4, 7, 10,... nhỏ hơn 100:\n",
+        "# Dùng vòng lặp while đếm số thỏa mãn điều kiện trong 100 số tự nhiên đầu tiên:\n",
+        "# Dùng vòng lặp while in các số từ 1 đến 100 thành 10 hàng, mỗi hàng 10 số:\n",
+      ];
+
+      let currentQuestion = 0;
+      let userCodes = [...defaultCodes];
+      let pyodide = null;
+
+      // Khởi tạo trình soạn thảo CodeMirror
+      const editor = CodeMirror.fromTextArea(
+        document.getElementById("code-editor"),
+        {
+          mode: "python",
+          theme: "dracula",
+          lineNumbers: true,
+          indentUnit: 4,
+          autoCloseBrackets: true,
+          matchBrackets: true,
+          readOnly: true,
+        },
+      );
+
+      editor.on("change", () => {
+        userCodes[currentQuestion] = editor.getValue();
+      });
+
+      // Tải môi trường Python (Pyodide) và khóa giao diện cho đến khi sẵn sàng
+      async function initPyodide() {
+        const overlay = document.getElementById("pyodide-loading-overlay");
+        const badge = document.getElementById("status-badge");
+        const runBtn = document.getElementById("run-btn");
+        const gradeBtn = document.getElementById("grade-btn");
+        const submitBtn = document.getElementById("submit-btn");
+
+        try {
+          pyodide = await loadPyodide();
+          badge.className =
+            "flex items-center text-[11px] font-medium text-green-700 bg-green-50 px-2 py-0.5 rounded-full border border-green-200 shrink-0";
+          badge.innerText = "Python đã sẵn sàng";
+
+          // Mở khóa toàn bộ nút & trình soạn thảo
+          editor.setOption("readOnly", false);
+          runBtn.disabled = false;
+          gradeBtn.disabled = false;
+          submitBtn.disabled = false;
+          overlay.classList.add("hidden");
+        } catch (err) {
+          badge.className =
+            "flex items-center text-[11px] font-medium text-red-700 bg-red-50 px-2 py-0.5 rounded-full border border-red-200 shrink-0";
+          badge.innerText = "Lỗi tải Python";
+          document.getElementById("loading-spinner").classList.add("hidden");
+          document.getElementById("loading-title").innerText =
+            "Không thể tải môi trường Python";
+          document.getElementById("loading-desc").innerText =
+            "Vui lòng kiểm tra kết nối mạng và tải lại trang.";
+          document.getElementById("reload-page-btn").classList.remove("hidden");
+        }
+      }
+      initPyodide();
+
+      // Nạp câu hỏi lên giao diện
+      function loadQuestion(index) {
+        currentQuestion = index;
+        const q = questions[index];
+
+        document.getElementById("lesson-label").innerText =
+          lessonInfo.fullName.toUpperCase();
+        document.getElementById("q-level").innerText = q.level;
+        document.getElementById("q-title").innerText = q.title;
+        document.getElementById("q-desc").innerHTML = q.desc;
+        document.getElementById("q-reqs").innerHTML = q.reqs;
+        document.getElementById("page-indicator").innerText =
+          `Câu ${index + 1} / ${questions.length}`;
+
+        document.getElementById("hint-expected").innerText = q.expected;
+        document.getElementById("hint-text").innerHTML = q.hintDesc;
+        document.getElementById("hint-code").innerText = q.hintCode;
+
+        editor.setValue(userCodes[index]);
+
+        document.getElementById("terminal-output").innerHTML =
+          '<span class="text-slate-500 italic">Kết quả chạy mã sẽ hiển thị ở đây...</span>';
+        document.getElementById("test-status").innerText =
+          "Sẵn sàng chạy mã...";
+        document.getElementById("test-status").className = "text-slate-400";
+
+        document.getElementById("prev-btn").disabled = index === 0;
+        document.getElementById("next-btn").disabled =
+          index === questions.length - 1;
+
+        renderCriteria(false);
+        updateScoreDisplay(0);
+      }
+
+      function renderCriteria(isGraded = false, results = []) {
+        const list = document.getElementById("q-criteria");
+        const q = questions[currentQuestion];
+        list.innerHTML = "";
+
+        q.criteria.forEach((crit, idx) => {
+          const li = document.createElement("li");
+          li.className =
+            "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md border border-slate-100 bg-slate-50/60";
+
+          let badgeHtml = `<span class="shrink-0 text-[10.5px] font-medium px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-600">Chờ chấm</span>`;
+          if (isGraded) {
+            if (results[idx]) {
+              badgeHtml = `<span class="shrink-0 text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-green-100 text-green-700 border border-green-200">✓ Đạt</span>`;
+              li.className =
+                "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md border border-green-200 bg-green-50/60";
+            } else {
+              badgeHtml = `<span class="shrink-0 text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-red-100 text-red-700 border border-red-200">✗ Không đạt</span>`;
+              li.className =
+                "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md border border-red-200 bg-red-50/60";
+            }
+          }
+
+          li.innerHTML = `<span class="leading-snug">${idx + 1}. ${crit.text}</span>${badgeHtml}`;
+          list.appendChild(li);
+        });
+      }
+
+      function updateScoreDisplay(score) {
+        const total = questions[currentQuestion].criteria.length;
+        const scoreCircle = document.getElementById("score-circle");
+        const scoreText = document.getElementById("score-text");
+        scoreText.innerText = `${score}/${total}`;
+
+        if (score === total && total > 0) {
+          scoreCircle.className =
+            "w-10 h-10 rounded-full border-2 border-dashed border-green-500 flex items-center justify-center text-green-600 font-bold text-sm bg-green-50 transition-colors duration-300 shadow-2xs";
+        } else {
+          scoreCircle.className =
+            "w-10 h-10 rounded-full border-2 border-dashed border-red-500 flex items-center justify-center text-red-500 font-bold text-sm bg-white transition-colors duration-300 shadow-2xs";
+        }
+      }
+
+      async function runPythonCode() {
+        const code = editor.getValue();
+        const outputTerminal = document.getElementById("terminal-output");
+        const testStatus = document.getElementById("test-status");
+
+        if (!pyodide) {
+          showToast("Python đang tải, vui lòng đợi trong giây lát!", "info");
+          return null;
+        }
+
+        outputTerminal.innerText = "Đang chạy...";
+        testStatus.innerText = "Đang thực thi...";
+        testStatus.className = "text-yellow-400";
+
+        let stdout = "";
+        let lineCount = 0;
+        pyodide.setStdout({
+          batched: (msg) => {
+            lineCount++;
+            if (lineCount > 2000) {
+              throw new Error(
+                "Lỗi vòng lặp vô hạn! Hãy kiểm tra lại điều kiện dừng và lệnh tăng biến trong while.",
+              );
+            }
+            stdout += msg + "\n";
+          },
+        });
+
+        try {
+          await pyodide.runPythonAsync(code);
+          const finalOut = stdout.trim();
+          outputTerminal.innerText =
+            finalOut || "(Chương trình không có đầu ra)";
+          testStatus.innerText = "Thực thi thành công";
+          testStatus.className = "text-green-400";
+          return finalOut;
+        } catch (err) {
+          outputTerminal.innerText = err.message;
+          testStatus.innerText = "Lỗi thực thi";
+          testStatus.className = "text-red-400";
+          return "";
+        }
+      }
+
+      async function gradeSubmission() {
+        if (!pyodide) return;
+        const code = editor.getValue();
+        const out = await runPythonCode();
+        if (out === null) return;
+
+        const q = questions[currentQuestion];
+        const results = q.criteria.map((crit) => crit.check(code, out));
+        const passedCount = results.filter(Boolean).length;
+        const total = q.criteria.length;
+
+        renderCriteria(true, results);
+        updateScoreDisplay(passedCount);
+
+        const scoreCircle = document.getElementById("score-circle");
+        if (passedCount === total) {
+          scoreCircle.classList.add("animate-bounce-scale");
+          setTimeout(
+            () => scoreCircle.classList.remove("animate-bounce-scale"),
+            500,
+          );
+          confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+        } else {
+          scoreCircle.classList.add("animate-shake");
+          setTimeout(() => scoreCircle.classList.remove("animate-shake"), 400);
+        }
+      }
+
+      // ==================== CHỨC NĂNG THỐNG KÊ BÁO CÁO ====================
+      function openStatsModal(defaultLevel) {
+        if (defaultLevel) currentStatsLevel = defaultLevel;
+        const modal = document.getElementById("stats-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        updateStatsLevelButtons();
+        fetchStats(true);
+      }
+
+      function closeStatsModal() {
+        const modal = document.getElementById("stats-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      function updateStatsLevelButtons() {
+        document.querySelectorAll(".stats-lv-btn").forEach((btn) => {
+          if (btn.dataset.level === currentStatsLevel) {
+            btn.className =
+              "stats-lv-btn px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white shadow-sm cursor-pointer";
+          } else {
+            btn.className =
+              "stats-lv-btn px-3.5 py-1 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 cursor-pointer";
+          }
+        });
+      }
+
+      async function fetchStats(force = false) {
+        const body = document.getElementById("stats-body");
+        if (!force && statsCache) {
+          renderStats(statsCache);
+          return;
+        }
+        body.innerHTML = `<div class="text-center py-12 text-slate-500 text-sm">Đang tải dữ liệu thống kê từ Google Sheet...</div>`;
+        try {
+          const res = await fetch(
+            STATS_API_URL + "?action=stats&t=" + Date.now(),
+            {
+              method: "GET",
+              redirect: "follow",
+            },
+          );
+          const text = await res.text();
+          let data;
+          try {
+            data = JSON.parse(text);
+          } catch (parseErr) {
+            throw new Error(
+              'Phản hồi không phải JSON. Hãy kiểm tra quyền truy cập "Bất kỳ ai (Anyone)" và chọn "Phiên bản mới" khi triển khai Code.gs.',
+            );
+          }
+          statsCache = data;
+          if (data.sheetUrl) {
+            document.getElementById("stats-sheet-link").href = data.sheetUrl;
+          }
+          renderStats(data);
+        } catch (err) {
+          body.innerHTML = `<div class="text-center py-10 px-4 text-red-600 text-sm space-y-2">
+                    <div class="font-semibold">Không thể tải dữ liệu thống kê.</div>
+                    <div class="text-xs text-slate-600">${err.message || 'Hãy đảm bảo Code.gs đã triển khai hàm doGet() ở phiên bản mới nhất với quyền "Bất kỳ ai (Anyone)".'}</div>
+                </div>`;
+        }
+      }
+
+      function renderStats(data) {
+        const body = document.getElementById("stats-body");
+        const sheetUrl = data.sheetUrl || "#";
+        const lvData = (data.levels && data.levels[currentStatsLevel]) || {
+          total: 0,
+          scores: [],
+          recent: [],
+        };
+        const scores = lvData.scores || [];
+        const total = scores.length;
+
+        const avg = total
+          ? (scores.reduce((a, b) => a + b, 0) / total).toFixed(2)
+          : "0";
+        const maxScore = total ? Math.max(...scores) : "0";
+        const passCount = scores.filter((s) => s >= 5).length;
+        const passRate = total ? Math.round((passCount / total) * 100) : 0;
+
+        const gioi = scores.filter((s) => s >= 8).length;
+        const kha = scores.filter((s) => s >= 6.5 && s < 8).length;
+        const dat = scores.filter((s) => s >= 5 && s < 6.5).length;
+        const chuaDat = scores.filter((s) => s < 5).length;
+
+        const pct = (n) => (total ? Math.round((n / total) * 100) : 0);
+
+        const rowsHtml =
+          (lvData.recent || [])
+            .map(
+              (r) => `
+                <tr class="border-b border-slate-100 hover:bg-slate-50 text-xs sm:text-sm">
+                    <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap">${r.time}</td>
+                    <td class="py-2.5 px-3 font-medium text-slate-700">${r.lop}</td>
+                    <td class="py-2.5 px-3 font-bold text-slate-800">${r.name}</td>
+                    <td class="py-2.5 px-3 text-slate-600">${r.task}</td>
+                    <td class="py-2.5 px-3 font-bold text-right ${r.score >= 5 ? "text-emerald-600" : "text-rose-600"}">${r.score}</td>
+                </tr>
+            `,
+            )
+            .join("") ||
+          `<tr><td colspan="5" class="py-6 text-center text-slate-400 text-sm">Chưa có dữ liệu nộp bài cho mức độ này.</td></tr>`;
+
+        body.innerHTML = `
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-4 text-center">
+                        <div class="text-xs font-semibold text-blue-700">Tổng lượt nộp</div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-blue-950 mt-1">${total}</div>
+                    </div>
+                    <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-4 text-center">
+                        <div class="text-xs font-semibold text-emerald-700">Điểm trung bình</div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-emerald-800 mt-1">${avg}</div>
+                    </div>
+                    <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-4 text-center">
+                        <div class="text-xs font-semibold text-amber-700">Điểm cao nhất</div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-amber-900 mt-1">${maxScore}</div>
+                    </div>
+                    <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-4 text-center">
+                        <div class="text-xs font-semibold text-indigo-700">Tỉ lệ đạt (≥ 5)</div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-indigo-900 mt-1">${passRate}%</div>
+                    </div>
+                </div>
+
+                <div class="border border-slate-200 rounded-xl p-4 space-y-3">
+                    <div class="text-xs font-bold uppercase tracking-wide text-slate-600">
+                        Phân bố mức điểm (${total} bài có điểm hợp lệ)
+                    </div>
+                    <div class="space-y-2.5 text-xs">
+                        <div>
+                            <div class="flex justify-between font-semibold mb-1"><span class="text-emerald-700">Tốt / Giỏi (8.0 – 10)</span><span>${gioi} bài (${pct(gioi)}%)</span></div>
+                            <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${pct(gioi)}%"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-semibold mb-1"><span class="text-blue-700">Khá (6.5 – dưới 8.0)</span><span>${kha} bài (${pct(kha)}%)</span></div>
+                            <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-blue-500 rounded-full" style="width:${pct(kha)}%"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-semibold mb-1"><span class="text-amber-700">Đạt (5.0 – dưới 6.5)</span><span>${dat} bài (${pct(dat)}%)</span></div>
+                            <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-amber-500 rounded-full" style="width:${pct(dat)}%"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-semibold mb-1"><span class="text-rose-700">Chưa đạt (dưới 5.0)</span><span>${chuaDat} bài (${pct(chuaDat)}%)</span></div>
+                            <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-rose-500 rounded-full" style="width:${pct(chuaDat)}%"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wide text-slate-700">20 lượt nộp gần đây nhất (Mức độ: ${currentStatsLevel})</span>
+                        <a href="${sheetUrl}" target="_blank" rel="noopener" class="text-xs font-semibold text-blue-600 hover:underline">Xem toàn bộ bảng tính ›</a>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 bg-white text-xs text-slate-500 font-semibold">
+                                    <th class="py-2 px-3">Thời gian</th>
+                                    <th class="py-2 px-3">Lớp</th>
+                                    <th class="py-2 px-3">Họ và tên</th>
+                                    <th class="py-2 px-3">Bài / Câu</th>
+                                    <th class="py-2 px-3 text-right">Điểm</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+      }
+
+      // Sự kiện nút thống kê
+      document
+        .getElementById("open-stats-btn")
+        .addEventListener("click", () =>
+          openStatsModal(questions[currentQuestion].level),
+        );
+      document
+        .getElementById("close-stats-modal")
+        .addEventListener("click", closeStatsModal);
+      document
+        .getElementById("stats-refresh-btn")
+        .addEventListener("click", () => fetchStats(true));
+      document.querySelectorAll(".stats-lv-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentStatsLevel = btn.dataset.level;
+          updateStatsLevelButtons();
+          fetchStats(false);
+        });
+      });
+
+      // Sự kiện nút làm bài / nộp bài
+      document
+        .getElementById("grade-btn")
+        .addEventListener("click", gradeSubmission);
+      document
+        .getElementById("run-btn")
+        .addEventListener("click", runPythonCode);
+
+      document.getElementById("submit-btn").addEventListener("click", () => {
+        if (!pyodide) {
+          showToast("Python đang tải, vui lòng đợi xong rồi nộp bài!", "info");
+          return;
+        }
+        document.getElementById("submit-modal-title").innerText =
+          `Nộp bài - ${lessonInfo.shortName} - Câu ${currentQuestion + 1}`;
+        document.getElementById("submit-modal-banner").innerHTML =
+          `Em đang nộp kết quả thực hành cho <b>${lessonInfo.shortName} - Câu ${currentQuestion + 1}</b>.`;
+        document.getElementById("submit-modal").classList.remove("hidden");
+        document.getElementById("submit-modal").classList.add("flex");
+      });
+
+      const closeSubmitModal = () => {
+        document.getElementById("submit-modal").classList.add("hidden");
+        document.getElementById("submit-modal").classList.remove("flex");
+      };
+      document
+        .getElementById("cancel-submit")
+        .addEventListener("click", closeSubmitModal);
+      document
+        .getElementById("close-submit-modal")
+        .addEventListener("click", closeSubmitModal);
+
+      document
+        .getElementById("confirm-submit")
+        .addEventListener("click", async () => {
+          const lop = document.getElementById("student-class").value.trim();
+          const stt = document.getElementById("student-id").value.trim();
+          const name = document.getElementById("student-name").value.trim();
+
+          if (!lop || !stt || !name) {
+            showToast("Vui lòng điền đầy đủ: Họ tên, Lớp và STT!", "error");
+            return;
+          }
+
+          const confirmBtn = document.getElementById("confirm-submit");
+          confirmBtn.innerHTML = `<svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Đang nộp...`;
+          confirmBtn.disabled = true;
+
+          const code = editor.getValue();
+          const out = await runPythonCode();
+          const q = questions[currentQuestion];
+          const results = q.criteria.map((crit) => crit.check(code, out || ""));
+          const passedCount = results.filter(Boolean).length;
+          const total = q.criteria.length;
+          const score10 = (passedCount / total) * 10;
+          const qTitle = `Câu ${currentQuestion + 1}`;
+
+          renderCriteria(true, results);
+          updateScoreDisplay(passedCount);
+
+          const formData = new FormData();
+          formData.append("lop", lop);
+          formData.append("stt", stt);
+          formData.append("ho_ten", name);
+          formData.append(
+            "ten_bai_cau",
+            `${lessonInfo.shortName} - ${qTitle} (${q.level})`,
+          );
+          formData.append("muc_do", q.level);
+          formData.append("so_tieu_chi", `${passedCount}/${total}`);
+          formData.append("diem_10", score10.toFixed(1));
+
+          try {
+            await fetch(STATS_API_URL, {
+              method: "POST",
+              body: formData,
+              mode: "no-cors",
+            });
+
+            document.getElementById("result-student-info").innerText =
+              `${name} - Lớp ${lop} (STT: ${stt})`;
+            document.getElementById("result-task-info").innerText =
+              `${lessonInfo.shortName} - ${qTitle}`;
+            document.getElementById("result-criteria-count").innerText =
+              `${passedCount} / ${total}`;
+            document.getElementById("result-score").innerText =
+              score10.toFixed(1);
+
+            const msgEl = document.getElementById("result-message");
+            if (passedCount === total) {
+              msgEl.innerText = `Chúc mừng! Em đã đạt ${passedCount}/${total} tiêu chí một cách xuất sắc.`;
+              msgEl.className =
+                "text-green-600 italic text-center text-sm mb-4";
+            } else {
+              msgEl.innerText = `Em đã đạt ${passedCount}/${total} tiêu chí. Hãy cố gắng hoàn thiện các lỗi màu đỏ nhé!`;
+              msgEl.className =
+                "text-slate-500 italic text-center text-sm mb-4";
+            }
+
+            closeSubmitModal();
+            document.getElementById("result-modal").classList.remove("hidden");
+            document.getElementById("result-modal").classList.add("flex");
+
+            // Tải thống kê nhanh của mức độ vừa nộp để hiển thị ngay
+            const quickBox = document.getElementById("result-quick-stats");
+            if (quickBox) {
+              quickBox.classList.add("hidden");
+              fetch(STATS_API_URL + "?action=stats&t=" + Date.now())
+                .then((r) => r.json())
+                .then((data) => {
+                  statsCache = data;
+                  const lvData =
+                    data.levels && data.levels[q.level]
+                      ? data.levels[q.level]
+                      : { scores: [] };
+                  const sc = lvData.scores || [];
+                  const tot = sc.length;
+                  const avg = tot
+                    ? (sc.reduce((a, b) => a + b, 0) / tot).toFixed(2)
+                    : "0";
+                  const passPct = tot
+                    ? Math.round((sc.filter((s) => s >= 5).length / tot) * 100)
+                    : 0;
+                  document.getElementById("rqs-level").innerText = q.level;
+                  document.getElementById("rqs-total").innerText = tot;
+                  document.getElementById("rqs-avg").innerText = avg;
+                  document.getElementById("rqs-pass").innerText = passPct + "%";
+                  quickBox.classList.remove("hidden");
+                })
+                .catch(() => {});
+            }
+          } catch (error) {
+            showToast(
+              "Có lỗi xảy ra khi kết nối mạng. Vui lòng thử lại!",
+              "error",
+            );
+          } finally {
+            confirmBtn.innerHTML = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"></path></svg> <span>Nộp & Xem kết quả</span>`;
+            confirmBtn.disabled = false;
+          }
+        });
+
+      const closeResultModal = () => {
+        document.getElementById("result-modal").classList.add("hidden");
+        document.getElementById("result-modal").classList.remove("flex");
+
+        userCodes[currentQuestion] = defaultCodes[currentQuestion];
+        editor.setValue(userCodes[currentQuestion]);
+        document.getElementById("terminal-output").innerHTML =
+          '<span class="text-slate-500 italic">Kết quả chạy mã sẽ hiển thị ở đây...</span>';
+        document.getElementById("test-status").innerText =
+          "Sẵn sàng chạy mã...";
+        document.getElementById("test-status").className = "text-slate-400";
+        renderCriteria(false);
+        updateScoreDisplay(0);
+      };
+      document
+        .getElementById("close-result-modal")
+        .addEventListener("click", closeResultModal);
+      document
+        .getElementById("btn-close-result")
+        .addEventListener("click", closeResultModal);
+      document
+        .getElementById("btn-view-stats-after-submit")
+        .addEventListener("click", () => {
+          const level = questions[currentQuestion].level;
+          document.getElementById("result-modal").classList.add("hidden");
+          document.getElementById("result-modal").classList.remove("flex");
+          openStatsModal(level);
+        });
+
+      document
+        .getElementById("btn-download-py")
+        .addEventListener("click", () => {
+          const name =
+            document.getElementById("student-name").value.trim() || "HocSinh";
+          const blob = new Blob([editor.getValue()], {
+            type: "text/plain;charset=utf-8",
+          });
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = `Bai${lessonInfo.number}_${name}_Cau${currentQuestion + 1}.py`;
+          link.click();
+        });
+
+      document
+        .getElementById("btn-download-txt")
+        .addEventListener("click", () => {
+          const name =
+            document.getElementById("student-name").value.trim() || "HocSinh";
+          const txtContent = `KẾT QUẢ THỰC HÀNH TỰ ĐỘNG
+-----------------------------------
+Học sinh : ${name}
+Lớp      : ${document.getElementById("student-class").value}
+STT      : ${document.getElementById("student-id").value}
+Bài làm  : ${lessonInfo.shortName} - Câu ${currentQuestion + 1} (${questions[currentQuestion].level})
+Tiêu chí : ${document.getElementById("result-criteria-count").innerText}
+Điểm số  : ${document.getElementById("result-score").innerText} / 10
+-----------------------------------
+MÃ NGUỒN PYTHON:
+
+${editor.getValue()}
+`;
+          const blob = new Blob([txtContent], {
+            type: "text/plain;charset=utf-8",
+          });
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = `PhieuKetQua_Bai${lessonInfo.number}_${name}_Cau${currentQuestion + 1}.txt`;
+          link.click();
+        });
+
+      document.getElementById("copy-btn").addEventListener("click", () => {
+        const tempInput = document.createElement("textarea");
+        tempInput.value = editor.getValue();
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempInput);
+        showToast("Đã sao chép mã nguồn!", "success");
+      });
+
+      document.getElementById("download-btn").addEventListener("click", () => {
+        const blob = new Blob([editor.getValue()], {
+          type: "text/plain;charset=utf-8",
+        });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `bai${lessonInfo.number}_cau${currentQuestion + 1}.py`;
+        link.click();
+      });
+
+      document.getElementById("reset-btn").addEventListener("click", () => {
+        userCodes[currentQuestion] = defaultCodes[currentQuestion];
+        editor.setValue(userCodes[currentQuestion]);
+        renderCriteria(false);
+        updateScoreDisplay(0);
+        showToast("Đã đặt lại mã nguồn mặc định.", "info");
+      });
+
+      document.getElementById("next-btn").addEventListener("click", () => {
+        if (currentQuestion < questions.length - 1)
+          loadQuestion(currentQuestion + 1);
+      });
+
+      document.getElementById("prev-btn").addEventListener("click", () => {
+        if (currentQuestion > 0) loadQuestion(currentQuestion - 1);
+      });
+
+      const tabTerminalBtn = document.getElementById("tab-terminal-btn");
+      const tabHintBtn = document.getElementById("tab-hint-btn");
+      const tabTerminalContent = document.getElementById(
+        "tab-terminal-content",
+      );
+      const tabHintContent = document.getElementById("tab-hint-content");
+
+      tabTerminalBtn.addEventListener("click", () => {
+        tabTerminalBtn.className =
+          "px-3 py-0.5 bg-white shadow-sm rounded-full text-slate-800 font-medium transition-all cursor-pointer";
+        tabHintBtn.className =
+          "px-3 py-0.5 text-slate-500 hover:text-slate-800 font-medium transition-all rounded-full cursor-pointer";
+        tabTerminalContent.classList.remove("hidden");
+        tabTerminalContent.classList.add("flex");
+        tabHintContent.classList.remove("flex");
+        tabHintContent.classList.add("hidden");
+      });
+
+      tabHintBtn.addEventListener("click", () => {
+        tabHintBtn.className =
+          "px-3 py-0.5 bg-white shadow-sm rounded-full text-slate-800 font-medium transition-all cursor-pointer";
+        tabTerminalBtn.className =
+          "px-3 py-0.5 text-slate-500 hover:text-slate-800 font-medium transition-all rounded-full cursor-pointer";
+        tabHintContent.classList.remove("hidden");
+        tabHintContent.classList.add("flex");
+        tabTerminalContent.classList.remove("flex");
+        tabTerminalContent.classList.add("hidden");
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && pyodide) {
+          e.preventDefault();
+          gradeSubmission();
+        }
+      });
+
+      // Kéo giãn độ rộng 3 cột (chuột & cảm ứng)
+      const dragLeft = document.getElementById("drag-left");
+      const dragRight = document.getElementById("drag-right");
+      const colLeft = document.getElementById("col-left");
+      const colRight = document.getElementById("col-right");
+
+      function initResizer(resizer, col, isLeft) {
+        let startX = 0,
+          startW = 0;
+
+        const onMove = (clientX) => {
+          const dx = clientX - startX;
+          const otherCol = isLeft ? colRight : colLeft;
+          const otherW = otherCol.getBoundingClientRect().width;
+          const minEditorW = 240;
+          const minSideW = isLeft ? 260 : 240;
+          const maxW = Math.max(
+            minSideW,
+            window.innerWidth - otherW - minEditorW - 36,
+          );
+          const newW = Math.max(
+            minSideW,
+            Math.min(maxW, startW + (isLeft ? dx : -dx)),
+          );
+          col.style.width = `${newW}px`;
+          if (typeof editor !== "undefined") editor.refresh();
+        };
+
+        const startDrag = (clientX) => {
+          startX = clientX;
+          startW = col.getBoundingClientRect().width;
+          document.body.style.cursor = "col-resize";
+          document.body.style.userSelect = "none";
+          resizer.firstElementChild.classList.add("bg-blue-500");
+        };
+
+        const stopDrag = () => {
+          document.body.style.cursor = "";
+          document.body.style.userSelect = "";
+          resizer.firstElementChild.classList.remove("bg-blue-500");
+        };
+
+        resizer.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          startDrag(e.clientX);
+          const mouseMove = (ev) => onMove(ev.clientX);
+          const mouseUp = () => {
+            stopDrag();
+            document.removeEventListener("mousemove", mouseMove);
+          };
+          document.addEventListener("mousemove", mouseMove);
+          document.addEventListener("mouseup", mouseUp, { once: true });
+        });
+
+        resizer.addEventListener(
+          "touchstart",
+          (e) => {
+            if (!e.touches.length) return;
+            startDrag(e.touches[0].clientX);
+            const touchMove = (ev) => {
+              if (ev.touches.length) onMove(ev.touches[0].clientX);
+            };
+            const touchEnd = () => {
+              stopDrag();
+              document.removeEventListener("touchmove", touchMove);
+            };
+            document.addEventListener("touchmove", touchMove, {
+              passive: true,
+            });
+            document.addEventListener("touchend", touchEnd, { once: true });
+          },
+          { passive: true },
+        );
+
+        resizer.addEventListener("dblclick", () => {
+          col.style.width = "";
+          if (typeof editor !== "undefined") editor.refresh();
+        });
+      }
+      initResizer(dragLeft, colLeft, true);
+      initResizer(dragRight, colRight, false);
+
+      window.addEventListener("resize", () => {
+        if (window.innerWidth < 1024) {
+          colLeft.style.width = "";
+          colRight.style.width = "";
+        }
+        if (typeof editor !== "undefined") editor.refresh();
+      });
+
+      loadQuestion(0);
+    </script>
+  </body>
+</html>
