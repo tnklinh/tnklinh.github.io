@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Giới thiệu</title>
+    <!-- Nhúng thư viện Font Awesome để hiển thị các biểu tượng (icon) -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <style>
+      /* Thiết lập font chữ và màu nền chung */
+      body {
+        background-color: #ffffff;
+        color: #222222;
+        margin: 0;
+        padding: 40px 20px;
+      }
+
+      /* Khung chứa nội dung được căn giữa trang */
+      .contact-container {
+        max-width: 800px;
+        margin: 0 auto;
+        text-align: center;
+      }
+
+      /* Phần tiêu đề được kẹp giữa 2 đường kẻ ngang */
+      .header-section {
+        border-top: 1px solid #e5e5e5;
+        border-bottom: 1px solid #e5e5e5;
+        padding: 30px 0;
+        margin-bottom: 40px;
+      }
+
+      /* Định dạng tiêu đề chính */
+      .title {
+        font-size: 28px;
+        font-weight: bold;
+        text-transform: uppercase;
+        margin: 0 0 10px 0;
+        letter-spacing: 1px;
+        color: #222222;
+      }
+
+      /* Định dạng dòng chữ nghiêng phụ đề */
+      .subtitle {
+        font-style: italic;
+        font-size: 18px;
+        color: #555555;
+        margin: 0;
+      }
+
+      /* Khung chứa các dòng thông tin liên hệ */
+      .contact-info {
+        display: flex;
+        flex-direction: column;
+        align-items: center; /* Căn giữa toàn bộ danh sách */
+        gap: 15px; /* Khoảng cách giữa các dòng */
+      }
+
+      /* Định dạng từng dòng thông tin */
+      .contact-item {
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        color: #333333;
+      }
+
+      /* Định dạng các biểu tượng icon (Khoảng cách, kích thước) */
+      .contact-item i {
+        width: 25px; /* Giữ độ rộng cố định để các icon thẳng hàng với nhau hơn */
+        margin-right: 10px;
+        color: #111111;
+      }
+
+      /* Định dạng nút Quay về Trang chủ ở góc trên bên trái */
+      .top-bar {
+        max-width: 800px;
+        margin: 0 auto 20px auto;
+        text-align: left;
+      }
+
+      .btn-home {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 18px;
+        background-color: #1e0b36;
+        color: #ffffff;
+        text-decoration: none;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 500;
+        transition: background-color 0.2s ease;
+      }
+
+      .btn-home:hover {
+        background-color: #3b1866;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top-bar">
+      <a href="https://tnklinh.github.io/" class="btn-home">
+        <i class="fas fa-arrow-left"></i> Trang chủ
+      </a>
+    </div>
+
+    <div class="contact-container">
+      <!-- Khối Tiêu Đề (Có 2 đường gạch trên dưới) -->
+      <div class="header-section">
+        <h1 class="title">THÔNG TIN LIÊN HỆ</h1>
+        <p class="subtitle">Mọi chi tiết xin vui lòng liên hệ</p>
+      </div>
+
+      <!-- Khối Thông Tin Chi Tiết -->
+      <div class="contact-info">
+        <div class="contact-item">
+          <i class="fas fa-user"></i> Trần Nguyễn Khánh Linh
+        </div>
+        <div class="contact-item">
+          <i class="fas fa-map-marker-alt"></i> Trường THPT Nguyễn Đình Chiểu
+        </div>
+        <div class="contact-item">
+          <i class="fas fa-phone-alt"></i> Điện thoại: 0948 603 107
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
